@@ -178,6 +178,7 @@ namespace BazaMySQL {
 			this->btnZapisz->TabIndex = 6;
 			this->btnZapisz->Text = L"Zapisz zmiany";
 			this->btnZapisz->UseVisualStyleBackColor = true;
+			this->btnZapisz->Click += gcnew System::EventHandler(this, &FormAktorzy::btnZapisz_Click);
 			//
 			// btnDodaj
 			//
@@ -372,6 +373,24 @@ namespace BazaMySQL {
 			Odswiez(noweId);
 			WyczyscPola();   // formularz gotowy na kolejny wpis
 			lblStatus->Text = String::Format(L"Dodano aktora (id = {0})", noweId);
+		}
+		catch (Exception^ ex) {
+			PokazBlad(ex);
+		}
+	}
+
+	private: System::Void btnZapisz_Click(System::Object^ sender, System::EventArgs^ e) {
+		int id = WybraneId();
+		if (id < 0) {
+			MessageBox::Show(L"Najpierw wybierz aktora z listy.");
+			return;
+		}
+		if (!DaneSaPoprawne()) { return; }
+		try {
+			AktorRepozytorium::Zmien(id,
+				txtImie->Text->Trim()->ToUpper(), txtNazwisko->Text->Trim()->ToUpper());
+			Odswiez(id);
+			lblStatus->Text = String::Format(L"Zapisano zmiany (id = {0})", id);
 		}
 		catch (Exception^ ex) {
 			PokazBlad(ex);

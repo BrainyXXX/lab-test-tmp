@@ -56,5 +56,19 @@ namespace BazaMySQL {
 			polecenie.ExecuteNonQuery();
 			return (int)polecenie.LastInsertedId;
 		}
+
+		// U: zmiana imienia i nazwiska, zwraca liczbę zmienionych wierszy
+		static int Zmien(int id, String^ imie, String^ nazwisko) {
+			MySqlConnection polaczenie(Konfiguracja::ConnectionString());
+			MySqlCommand polecenie(
+				L"UPDATE actor SET first_name = @imie, last_name = @nazwisko "
+				L"WHERE actor_id = @id",
+				%polaczenie);
+			polecenie.Parameters->AddWithValue(L"@imie", imie);
+			polecenie.Parameters->AddWithValue(L"@nazwisko", nazwisko);
+			polecenie.Parameters->AddWithValue(L"@id", id);
+			polaczenie.Open();
+			return polecenie.ExecuteNonQuery();
+		}
 	};
 }
