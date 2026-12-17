@@ -25,6 +25,24 @@ namespace BazaMySQL {
 		}
 	};
 
+	// Parametry i wynik pobrania jednej strony listy aktorów (stronicowanie)
+	public ref class ParametryListy {
+	public:
+		String^ Fraza;
+		int NaStrone;          // 0 = wszystkie rekordy
+		int NumerStrony;       // od 0
+		int IdDoZaznaczenia;   // > 0: pokaż stronę, na której jest ten aktor
+	};
+
+	public ref class StronaListy {
+	public:
+		DataTable^ Tabela;
+		int Wszystkich;
+		int NumerStrony;
+		int LiczbaStron;
+		bool Stronicowanie;
+	};
+
 	public ref class AktorRepozytorium abstract sealed {
 	public:
 		// R: pobranie aktorów, opcjonalnie z filtrem po imieniu lub nazwisku
@@ -42,6 +60,79 @@ namespace BazaMySQL {
 			DataTable^ tabela = gcnew DataTable();
 			adapter.Fill(tabela);
 			return tabela;
+		}
+
+		// R: jedna strona listy (LIMIT / OFFSET)
+		static DataTable^ Pobierz(String^ fraza, int ile, int od) {
+			MySqlConnection polaczenie(Konfiguracja::ConnectionString());
+			MySqlCommand polecenie(
+				L"SELECT actor_id AS Id, first_name AS Imie, last_name AS Nazwisko, "
+				L"last_update AS Zmieniono FROM actor "
+				L"WHERE first_name LIKE @fraza OR last_name LIKE @fraza "
+				L"ORDER BY last_name, first_name, actor_id "
+				L"LIMIT @ile OFFSET @od",
+				%polaczenie);
+			polecenie.Parameters->AddWithValue(L"@fraza", L"%" + fraza + L"%");
+			polecenie.Parameters->AddWithValue(L"@ile", ile);
+			polecenie.Parameters->AddWithValue(L"@od", od);
+
+			MySqlDataAdapter adapter(%polecenie);
+			DataTable^ tabela = gcnew DataTable();
+			adapter.Fill(tabela);
+			return tabela;
+		}
+
+		// liczba aktorów pasujących do filtra
+		static int Policz(String^ fraza) {
+			MySqlConnection polaczenie(Konfiguracja::ConnectionString());
+			MySqlCommand polecenie(
+				L"SELECT COUNT(*) FROM actor WHERE first_name LIKE @fraza OR last_name LIKE @fraza",
+				%polaczenie);
+			polecenie.Parameters->AddWithValue(L"@fraza", L"%" + fraza + L"%");
+			polaczenie.Open();
+			return Convert::ToInt32(polecenie.ExecuteScalar());
+		}
+
+		// pozycja aktora (od 0) na posortowanej liście z filtrem; -1 gdy aktor nie pasuje do filtra
+		static int Pozycja(String^ fraza, int id) {
+			MySqlConnection polaczenie(Konfiguracja::ConnectionString());
+			MySqlCommand polecenie(
+				L"SELECT (SELECT COUNT(*) FROM actor a "
+				L"WHERE (a.first_name LIKE @fraza OR a.last_name LIKE @fraza) "
+				L"AND (a.last_name, a.first_name, a.actor_id) < (w.last_name, w.first_name, w.actor_id)) "
+				L"FROM actor w "
+				L"WHERE w.actor_id = @id AND (w.first_name LIKE @fraza OR w.last_name LIKE @fraza)",
+				%polaczenie);
+			polecenie.Parameters->AddWithValue(L"@fraza", L"%" + fraza + L"%");
+			polecenie.Parameters->AddWithValue(L"@id", id);
+			polaczenie.Open();
+			Object^ wynik = polecenie.ExecuteScalar();
+			if (wynik == nullptr || dynamic_cast<DBNull^>(wynik) != nullptr) { return -1; }
+			return Convert::ToInt32(wynik);
+		}
+
+		// strona listy do wyświetlenia: liczy rekordy i strony, w razie potrzeby przechodzi na stronę z aktorem
+		static StronaListy^ PobierzStrone(ParametryListy^ parametry) {
+			StronaListy^ wynik = gcnew StronaListy();
+			wynik->Stronicowanie = parametry->NaStrone > 0;
+			if (!wynik->Stronicowanie) {
+				wynik->Tabela = Pobierz(parametry->Fraza);
+				wynik->Wszystkich = wynik->Tabela->Rows->Count;
+				wynik->NumerStrony = 0;
+				wynik->LiczbaStron = 1;
+				return wynik;
+			}
+			wynik->Wszystkich = Policz(parametry->Fraza);
+			wynik->LiczbaStron = Math::Max(1, (wynik->Wszystkich + parametry->NaStrone - 1) / parametry->NaStrone);
+			int strona = parametry->NumerStrony;
+			if (parametry->IdDoZaznaczenia > 0) {
+				int pozycja = Pozycja(parametry->Fraza, parametry->IdDoZaznaczenia);
+				if (pozycja >= 0) { strona = pozycja / parametry->NaStrone; }
+			}
+			wynik->NumerStrony = Math::Min(Math::Max(strona, 0), wynik->LiczbaStron - 1);
+			wynik->Tabela = Pobierz(parametry->Fraza, parametry->NaStrone,
+				wynik->NumerStrony * parametry->NaStrone);
+			return wynik;
 		}
 
 		// C: dodanie aktora, zwraca nowy actor_id

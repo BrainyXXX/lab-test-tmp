@@ -21,9 +21,9 @@ namespace BazaMySQL {
 		FormAktorzy(void)
 		{
 			InitializeComponent();
-			//
-			//TODO: W tym miejscu dodaj kod konstruktora
-			//
+			stronaBiezaca = 0;
+			liczbaStron = 1;
+			formularzGotowy = false;
 		}
 
 	protected:
@@ -44,6 +44,11 @@ namespace BazaMySQL {
 	private: System::Windows::Forms::DataGridView^ grdAktorzy;
 	private: System::Windows::Forms::GroupBox^ grpFilmy;
 	private: System::Windows::Forms::DataGridView^ grdFilmy;
+	private: System::Windows::Forms::Button^ btnPoprzednia;
+	private: System::Windows::Forms::Button^ btnNastepna;
+	private: System::Windows::Forms::Label^ lblStrona;
+	private: System::Windows::Forms::Label^ lblNaStrone;
+	private: System::Windows::Forms::ComboBox^ cmbNaStrone;
 	private: System::Windows::Forms::GroupBox^ grpDaneAktora;
 	private: System::Windows::Forms::Label^ lblImie;
 	private: System::Windows::Forms::TextBox^ txtImie;
@@ -63,6 +68,11 @@ namespace BazaMySQL {
 		/// </summary>
 		System::ComponentModel::Container ^components;
 
+		// stan listy aktorów
+		int stronaBiezaca;       // numer strony od 0
+		int liczbaStron;
+		bool formularzGotowy;    // false do końca FormAktorzy_Load
+
 #pragma region Windows Form Designer generated code
 		/// <summary>
 		/// Metoda wymagana do obsługi projektanta — nie należy modyfikować
@@ -78,6 +88,11 @@ namespace BazaMySQL {
 			this->grdAktorzy = (gcnew System::Windows::Forms::DataGridView());
 			this->grpFilmy = (gcnew System::Windows::Forms::GroupBox());
 			this->grdFilmy = (gcnew System::Windows::Forms::DataGridView());
+			this->btnPoprzednia = (gcnew System::Windows::Forms::Button());
+			this->btnNastepna = (gcnew System::Windows::Forms::Button());
+			this->lblStrona = (gcnew System::Windows::Forms::Label());
+			this->lblNaStrone = (gcnew System::Windows::Forms::Label());
+			this->cmbNaStrone = (gcnew System::Windows::Forms::ComboBox());
 			this->grpDaneAktora = (gcnew System::Windows::Forms::GroupBox());
 			this->lblImie = (gcnew System::Windows::Forms::Label());
 			this->txtImie = (gcnew System::Windows::Forms::TextBox());
@@ -147,7 +162,7 @@ namespace BazaMySQL {
 			// splAktorzyFilmy.Panel2
 			// 
 			this->splAktorzyFilmy->Panel2->Controls->Add(this->grpFilmy);
-			this->splAktorzyFilmy->Size = System::Drawing::Size(860, 395);
+			this->splAktorzyFilmy->Size = System::Drawing::Size(860, 366);
 			this->splAktorzyFilmy->SplitterDistance = 560;
 			this->splAktorzyFilmy->TabIndex = 5;
 			// 
@@ -157,7 +172,7 @@ namespace BazaMySQL {
 			this->grdAktorzy->Dock = System::Windows::Forms::DockStyle::Fill;
 			this->grdAktorzy->Location = System::Drawing::Point(0, 0);
 			this->grdAktorzy->Name = L"grdAktorzy";
-			this->grdAktorzy->Size = System::Drawing::Size(560, 395);
+			this->grdAktorzy->Size = System::Drawing::Size(560, 366);
 			this->grdAktorzy->TabIndex = 0;
 			this->grdAktorzy->CellClick += gcnew System::Windows::Forms::DataGridViewCellEventHandler(this, &FormAktorzy::grdAktorzy_CellClick);
 			this->grdAktorzy->SelectionChanged += gcnew System::EventHandler(this, &FormAktorzy::grdAktorzy_SelectionChanged);
@@ -168,7 +183,7 @@ namespace BazaMySQL {
 			this->grpFilmy->Dock = System::Windows::Forms::DockStyle::Fill;
 			this->grpFilmy->Location = System::Drawing::Point(0, 0);
 			this->grpFilmy->Name = L"grpFilmy";
-			this->grpFilmy->Size = System::Drawing::Size(296, 395);
+			this->grpFilmy->Size = System::Drawing::Size(296, 366);
 			this->grpFilmy->TabIndex = 0;
 			this->grpFilmy->TabStop = false;
 			this->grpFilmy->Text = L"Filmy aktora";
@@ -187,8 +202,64 @@ namespace BazaMySQL {
 			this->grdFilmy->ReadOnly = true;
 			this->grdFilmy->RowHeadersVisible = false;
 			this->grdFilmy->SelectionMode = System::Windows::Forms::DataGridViewSelectionMode::FullRowSelect;
-			this->grdFilmy->Size = System::Drawing::Size(290, 376);
+			this->grdFilmy->Size = System::Drawing::Size(290, 347);
 			this->grdFilmy->TabIndex = 0;
+			// 
+			// btnPoprzednia
+			// 
+			this->btnPoprzednia->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Bottom | System::Windows::Forms::AnchorStyles::Left));
+			this->btnPoprzednia->Enabled = false;
+			this->btnPoprzednia->Location = System::Drawing::Point(12, 410);
+			this->btnPoprzednia->Name = L"btnPoprzednia";
+			this->btnPoprzednia->Size = System::Drawing::Size(100, 23);
+			this->btnPoprzednia->TabIndex = 6;
+			this->btnPoprzednia->Text = L"« Poprzednia";
+			this->btnPoprzednia->UseVisualStyleBackColor = true;
+			this->btnPoprzednia->Click += gcnew System::EventHandler(this, &FormAktorzy::btnPoprzednia_Click);
+			// 
+			// btnNastepna
+			// 
+			this->btnNastepna->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Bottom | System::Windows::Forms::AnchorStyles::Left));
+			this->btnNastepna->Enabled = false;
+			this->btnNastepna->Location = System::Drawing::Point(118, 410);
+			this->btnNastepna->Name = L"btnNastepna";
+			this->btnNastepna->Size = System::Drawing::Size(100, 23);
+			this->btnNastepna->TabIndex = 7;
+			this->btnNastepna->Text = L"Następna »";
+			this->btnNastepna->UseVisualStyleBackColor = true;
+			this->btnNastepna->Click += gcnew System::EventHandler(this, &FormAktorzy::btnNastepna_Click);
+			// 
+			// lblStrona
+			// 
+			this->lblStrona->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Bottom | System::Windows::Forms::AnchorStyles::Left));
+			this->lblStrona->AutoSize = true;
+			this->lblStrona->Location = System::Drawing::Point(226, 415);
+			this->lblStrona->Name = L"lblStrona";
+			this->lblStrona->Size = System::Drawing::Size(72, 13);
+			this->lblStrona->TabIndex = 8;
+			this->lblStrona->Text = L"Strona 1 z 1";
+			// 
+			// lblNaStrone
+			// 
+			this->lblNaStrone->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Bottom | System::Windows::Forms::AnchorStyles::Left));
+			this->lblNaStrone->AutoSize = true;
+			this->lblNaStrone->Location = System::Drawing::Point(330, 415);
+			this->lblNaStrone->Name = L"lblNaStrone";
+			this->lblNaStrone->Size = System::Drawing::Size(57, 13);
+			this->lblNaStrone->TabIndex = 9;
+			this->lblNaStrone->Text = L"Na stronę:";
+			// 
+			// cmbNaStrone
+			// 
+			this->cmbNaStrone->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Bottom | System::Windows::Forms::AnchorStyles::Left));
+			this->cmbNaStrone->DropDownStyle = System::Windows::Forms::ComboBoxStyle::DropDownList;
+			this->cmbNaStrone->FormattingEnabled = true;
+			this->cmbNaStrone->Items->AddRange(gcnew cli::array< System::Object^  >(4) { L"Wszystkie", L"25", L"50", L"100" });
+			this->cmbNaStrone->Location = System::Drawing::Point(390, 411);
+			this->cmbNaStrone->Name = L"cmbNaStrone";
+			this->cmbNaStrone->Size = System::Drawing::Size(90, 21);
+			this->cmbNaStrone->TabIndex = 10;
+			this->cmbNaStrone->SelectedIndexChanged += gcnew System::EventHandler(this, &FormAktorzy::cmbNaStrone_SelectedIndexChanged);
 			// 
 			// grpDaneAktora
 			// 
@@ -316,6 +387,11 @@ namespace BazaMySQL {
 			this->ClientSize = System::Drawing::Size(884, 561);
 			this->Controls->Add(this->statusStrip1);
 			this->Controls->Add(this->grpDaneAktora);
+			this->Controls->Add(this->cmbNaStrone);
+			this->Controls->Add(this->lblNaStrone);
+			this->Controls->Add(this->lblStrona);
+			this->Controls->Add(this->btnNastepna);
+			this->Controls->Add(this->btnPoprzednia);
 			this->Controls->Add(this->splAktorzyFilmy);
 			this->Controls->Add(this->btnOdswiez);
 			this->Controls->Add(this->txtSzukaj);
@@ -359,15 +435,53 @@ namespace BazaMySQL {
 			}
 		}
 
+		int NaStrone() {
+			if (cmbNaStrone->SelectedIndex <= 0) { return 0; }   // "Wszystkie"
+			return Convert::ToInt32(cmbNaStrone->SelectedItem);
+		}
+
 		void Odswiez(int idDoZaznaczenia) {
 			try {
-				grdAktorzy->DataSource = AktorRepozytorium::Pobierz(txtSzukaj->Text->Trim());
-				lblStatus->Text = String::Format(L"Liczba rekordów: {0}", grdAktorzy->Rows->Count);
-				if (idDoZaznaczenia > 0) { ZaznaczWiersz(idDoZaznaczenia); }
+				ParametryListy^ parametry = gcnew ParametryListy();
+				parametry->Fraza = txtSzukaj->Text->Trim();
+				parametry->NaStrone = NaStrone();
+				parametry->NumerStrony = stronaBiezaca;
+				parametry->IdDoZaznaczenia = idDoZaznaczenia;
+				PokazListe(AktorRepozytorium::PobierzStrone(parametry), idDoZaznaczenia);
 			}
 			catch (Exception^ ex) {
 				PokazBlad(ex);
 			}
+		}
+
+		void PokazListe(StronaListy^ wynik, int idDoZaznaczenia) {
+			stronaBiezaca = wynik->NumerStrony;
+			liczbaStron = wynik->LiczbaStron;
+			grdAktorzy->DataSource = wynik->Tabela;
+			UstawKolumnyAktorow();
+			if (wynik->Stronicowanie) {
+				lblStatus->Text = String::Format(L"Liczba rekordów: {0} (na tej stronie: {1})",
+					wynik->Wszystkich, grdAktorzy->Rows->Count);
+			}
+			else {
+				lblStatus->Text = String::Format(L"Liczba rekordów: {0}", grdAktorzy->Rows->Count);
+			}
+			lblStrona->Text = String::Format(L"Strona {0} z {1}", stronaBiezaca + 1, liczbaStron);
+			btnPoprzednia->Enabled = stronaBiezaca > 0;
+			btnNastepna->Enabled = stronaBiezaca < liczbaStron - 1;
+			if (idDoZaznaczenia > 0) { ZaznaczWiersz(idDoZaznaczenia); }
+			if (grdAktorzy->CurrentRow == nullptr) {
+				txtImie->Clear();
+				txtNazwisko->Clear();
+				PokazFilmy(-1);
+			}
+		}
+
+		void UstawKolumnyAktorow() {
+			if (grdAktorzy->Columns->Count == 0) { return; }
+			grdAktorzy->Columns[L"Id"]->FillWeight = 40;
+			grdAktorzy->Columns[L"Imie"]->HeaderText = L"Imię";
+			grdAktorzy->Columns[L"Zmieniono"]->DefaultCellStyle->Format = L"yyyy-MM-dd HH:mm:ss";
 		}
 
 		void PokazBlad(Exception^ ex) {
@@ -435,7 +549,9 @@ namespace BazaMySQL {
 		grdAktorzy->MultiSelect = false;
 		grdAktorzy->SelectionMode = DataGridViewSelectionMode::FullRowSelect;
 		grdAktorzy->AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode::Fill;
+		cmbNaStrone->SelectedIndex = 0;   // "Wszystkie"
 		Odswiez(-1);
+		formularzGotowy = true;
 	}
 
 	private: System::Void txtSzukaj_TextChanged(System::Object^ sender, System::EventArgs^ e) {
@@ -446,6 +562,7 @@ namespace BazaMySQL {
 
 	private: System::Void tmrSzukaj_Tick(System::Object^ sender, System::EventArgs^ e) {
 		tmrSzukaj->Stop();
+		stronaBiezaca = 0;
 		Odswiez(-1);
 	}
 
@@ -526,6 +643,26 @@ namespace BazaMySQL {
 		catch (Exception^ ex) {
 			PokazBlad(ex);
 		}
+	}
+
+	private: System::Void btnPoprzednia_Click(System::Object^ sender, System::EventArgs^ e) {
+		if (stronaBiezaca > 0) {
+			stronaBiezaca--;
+			Odswiez(-1);
+		}
+	}
+
+	private: System::Void btnNastepna_Click(System::Object^ sender, System::EventArgs^ e) {
+		if (stronaBiezaca < liczbaStron - 1) {
+			stronaBiezaca++;
+			Odswiez(-1);
+		}
+	}
+
+	private: System::Void cmbNaStrone_SelectedIndexChanged(System::Object^ sender, System::EventArgs^ e) {
+		if (!formularzGotowy) { return; }
+		stronaBiezaca = 0;
+		Odswiez(WybraneId());   // zostań przy zaznaczonym aktorze
 	}
 	};
 }
