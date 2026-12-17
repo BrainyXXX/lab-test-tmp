@@ -27,6 +27,7 @@ namespace BazaMySQL {
 			filmyBiezaceId = 0;
 			filmyOczekujaceId = 0;
 			filmyCzekaja = false;
+			zmianaTrybuWToku = false;
 		}
 
 	protected:
@@ -52,6 +53,8 @@ namespace BazaMySQL {
 	private: System::Windows::Forms::Label^ lblStrona;
 	private: System::Windows::Forms::Label^ lblNaStrone;
 	private: System::Windows::Forms::ComboBox^ cmbNaStrone;
+	private: System::Windows::Forms::CheckBox^ chkEdycjaSiatki;
+	private: System::Windows::Forms::Button^ btnZapiszSiatke;
 	private: System::Windows::Forms::GroupBox^ grpDaneAktora;
 	private: System::Windows::Forms::Label^ lblImie;
 	private: System::Windows::Forms::TextBox^ txtImie;
@@ -91,6 +94,8 @@ namespace BazaMySQL {
 		int filmyOczekujaceId;
 		bool filmyCzekaja;
 
+		bool zmianaTrybuWToku;   // blokada ponownego wejścia w chkEdycjaSiatki_CheckedChanged
+
 #pragma region Windows Form Designer generated code
 		/// <summary>
 		/// Metoda wymagana do obsługi projektanta — nie należy modyfikować
@@ -111,6 +116,8 @@ namespace BazaMySQL {
 			this->lblStrona = (gcnew System::Windows::Forms::Label());
 			this->lblNaStrone = (gcnew System::Windows::Forms::Label());
 			this->cmbNaStrone = (gcnew System::Windows::Forms::ComboBox());
+			this->chkEdycjaSiatki = (gcnew System::Windows::Forms::CheckBox());
+			this->btnZapiszSiatke = (gcnew System::Windows::Forms::Button());
 			this->grpDaneAktora = (gcnew System::Windows::Forms::GroupBox());
 			this->lblImie = (gcnew System::Windows::Forms::Label());
 			this->txtImie = (gcnew System::Windows::Forms::TextBox());
@@ -195,6 +202,8 @@ namespace BazaMySQL {
 			this->grdAktorzy->Size = System::Drawing::Size(560, 366);
 			this->grdAktorzy->TabIndex = 0;
 			this->grdAktorzy->CellClick += gcnew System::Windows::Forms::DataGridViewCellEventHandler(this, &FormAktorzy::grdAktorzy_CellClick);
+			this->grdAktorzy->CellEndEdit += gcnew System::Windows::Forms::DataGridViewCellEventHandler(this, &FormAktorzy::grdAktorzy_CellEndEdit);
+			this->grdAktorzy->CellValidating += gcnew System::Windows::Forms::DataGridViewCellValidatingEventHandler(this, &FormAktorzy::grdAktorzy_CellValidating);
 			this->grdAktorzy->SelectionChanged += gcnew System::EventHandler(this, &FormAktorzy::grdAktorzy_SelectionChanged);
 			// 
 			// grpFilmy
@@ -280,6 +289,30 @@ namespace BazaMySQL {
 			this->cmbNaStrone->Size = System::Drawing::Size(90, 21);
 			this->cmbNaStrone->TabIndex = 10;
 			this->cmbNaStrone->SelectedIndexChanged += gcnew System::EventHandler(this, &FormAktorzy::cmbNaStrone_SelectedIndexChanged);
+			// 
+			// chkEdycjaSiatki
+			// 
+			this->chkEdycjaSiatki->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Bottom | System::Windows::Forms::AnchorStyles::Right));
+			this->chkEdycjaSiatki->AutoSize = true;
+			this->chkEdycjaSiatki->Location = System::Drawing::Point(656, 414);
+			this->chkEdycjaSiatki->Name = L"chkEdycjaSiatki";
+			this->chkEdycjaSiatki->Size = System::Drawing::Size(100, 17);
+			this->chkEdycjaSiatki->TabIndex = 11;
+			this->chkEdycjaSiatki->Text = L"Edycja w siatce";
+			this->chkEdycjaSiatki->UseVisualStyleBackColor = true;
+			this->chkEdycjaSiatki->CheckedChanged += gcnew System::EventHandler(this, &FormAktorzy::chkEdycjaSiatki_CheckedChanged);
+			// 
+			// btnZapiszSiatke
+			// 
+			this->btnZapiszSiatke->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Bottom | System::Windows::Forms::AnchorStyles::Right));
+			this->btnZapiszSiatke->Enabled = false;
+			this->btnZapiszSiatke->Location = System::Drawing::Point(762, 410);
+			this->btnZapiszSiatke->Name = L"btnZapiszSiatke";
+			this->btnZapiszSiatke->Size = System::Drawing::Size(110, 23);
+			this->btnZapiszSiatke->TabIndex = 12;
+			this->btnZapiszSiatke->Text = L"Zapisz siatkę";
+			this->btnZapiszSiatke->UseVisualStyleBackColor = true;
+			this->btnZapiszSiatke->Click += gcnew System::EventHandler(this, &FormAktorzy::btnZapiszSiatke_Click);
 			// 
 			// grpDaneAktora
 			// 
@@ -417,6 +450,8 @@ namespace BazaMySQL {
 			this->ClientSize = System::Drawing::Size(884, 561);
 			this->Controls->Add(this->statusStrip1);
 			this->Controls->Add(this->grpDaneAktora);
+			this->Controls->Add(this->btnZapiszSiatke);
+			this->Controls->Add(this->chkEdycjaSiatki);
 			this->Controls->Add(this->cmbNaStrone);
 			this->Controls->Add(this->lblNaStrone);
 			this->Controls->Add(this->lblStrona);
@@ -430,6 +465,7 @@ namespace BazaMySQL {
 			this->Name = L"FormAktorzy";
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterScreen;
 			this->Text = L"Aktorzy (sakila)";
+			this->FormClosing += gcnew System::Windows::Forms::FormClosingEventHandler(this, &FormAktorzy::FormAktorzy_FormClosing);
 			this->Load += gcnew System::EventHandler(this, &FormAktorzy::FormAktorzy_Load);
 			this->splAktorzyFilmy->Panel1->ResumeLayout(false);
 			this->splAktorzyFilmy->Panel2->ResumeLayout(false);
@@ -477,6 +513,7 @@ namespace BazaMySQL {
 		// Lista jest pobierana w wątku roboczym (BackgroundWorker), więc okno nie zamarza.
 		// Czyszczenie pól i komunikat w pasku statusu stosujemy dopiero po wczytaniu nowej listy.
 		void Odswiez(int idDoZaznaczenia, bool wyczyscPola, String^ komunikat) {
+			if (!ZmianyWSiatceObsluzone()) { return; }
 			ParametryListy^ parametry = gcnew ParametryListy();
 			parametry->Fraza = txtSzukaj->Text->Trim();
 			parametry->NaStrone = NaStrone();
@@ -533,6 +570,57 @@ namespace BazaMySQL {
 			grdAktorzy->Columns[L"Id"]->FillWeight = 40;
 			grdAktorzy->Columns[L"Imie"]->HeaderText = L"Imię";
 			grdAktorzy->Columns[L"Zmieniono"]->DefaultCellStyle->Format = L"yyyy-MM-dd HH:mm:ss";
+			if (!grdAktorzy->ReadOnly) {   // tryb edycji w siatce: zmieniamy tylko imię i nazwisko
+				grdAktorzy->Columns[L"Id"]->ReadOnly = true;
+				grdAktorzy->Columns[L"Zmieniono"]->ReadOnly = true;
+			}
+			DataGridViewTextBoxColumn^ kolumna = dynamic_cast<DataGridViewTextBoxColumn^>(grdAktorzy->Columns[L"Imie"]);
+			if (kolumna != nullptr) { kolumna->MaxInputLength = 45; }
+			kolumna = dynamic_cast<DataGridViewTextBoxColumn^>(grdAktorzy->Columns[L"Nazwisko"]);
+			if (kolumna != nullptr) { kolumna->MaxInputLength = 45; }
+		}
+
+		// zatwierdza edytowaną komórkę i wiersz, żeby zmiana trafiła do DataTable
+		bool ZatwierdzEdycjeSiatki() {
+			if (!grdAktorzy->EndEdit()) { return false; }   // walidacja nie przepuściła (np. puste pole)
+			if (grdAktorzy->DataSource != nullptr) {
+				grdAktorzy->BindingContext[grdAktorzy->DataSource]->EndCurrentEdit();
+			}
+			return true;
+		}
+
+		bool ZapiszZmianyWSiatce(bool odswiezPoZapisie) {
+			DataTable^ tabela = dynamic_cast<DataTable^>(grdAktorzy->DataSource);
+			if (tabela == nullptr) { return true; }
+			if (!ZatwierdzEdycjeSiatki()) { return false; }
+			try {
+				int zapisane = AktorRepozytorium::ZapiszSiatke(tabela);
+				String^ komunikat = String::Format(L"Zapisano zmiany z siatki (wierszy: {0})", zapisane);
+				if (odswiezPoZapisie) { Odswiez(WybraneId(), false, komunikat); }
+				else { lblStatus->Text = komunikat; }
+				return true;
+			}
+			catch (Exception^ ex) {
+				PokazBlad(ex);
+				return false;
+			}
+		}
+
+		// przed przeładowaniem listy lub zamknięciem okna: co zrobić z niezapisanymi zmianami w siatce
+		bool ZmianyWSiatceObsluzone() {
+			DataTable^ tabela = dynamic_cast<DataTable^>(grdAktorzy->DataSource);
+			if (tabela == nullptr || grdAktorzy->ReadOnly) { return true; }
+			if (!ZatwierdzEdycjeSiatki()) { return false; }
+			if (tabela->GetChanges() == nullptr) { return true; }
+			System::Windows::Forms::DialogResult odpowiedz = MessageBox::Show(
+				L"W siatce są niezapisane zmiany. Zapisać je?", L"Niezapisane zmiany",
+				MessageBoxButtons::YesNoCancel, MessageBoxIcon::Question);
+			if (odpowiedz == System::Windows::Forms::DialogResult::Cancel) { return false; }
+			if (odpowiedz == System::Windows::Forms::DialogResult::No) {
+				tabela->RejectChanges();
+				return true;
+			}
+			return ZapiszZmianyWSiatce(false);
 		}
 
 		void PokazBlad(Exception^ ex) {
@@ -695,14 +783,14 @@ namespace BazaMySQL {
 	}
 
 	private: System::Void btnPoprzednia_Click(System::Object^ sender, System::EventArgs^ e) {
-		if (stronaBiezaca > 0) {
+		if (stronaBiezaca > 0 && ZmianyWSiatceObsluzone()) {
 			stronaBiezaca--;
 			Odswiez(-1);
 		}
 	}
 
 	private: System::Void btnNastepna_Click(System::Object^ sender, System::EventArgs^ e) {
-		if (stronaBiezaca < liczbaStron - 1) {
+		if (stronaBiezaca < liczbaStron - 1 && ZmianyWSiatceObsluzone()) {
 			stronaBiezaca++;
 			Odswiez(-1);
 		}
@@ -770,6 +858,55 @@ namespace BazaMySQL {
 		grdFilmy->DataSource = filmy;
 		UstawKolumnyFilmow();
 		grpFilmy->Text = String::Format(L"Filmy aktora ({0})", filmy->Rows->Count);
+	}
+
+	private: System::Void chkEdycjaSiatki_CheckedChanged(System::Object^ sender, System::EventArgs^ e) {
+		if (zmianaTrybuWToku) { return; }
+		bool edycja = chkEdycjaSiatki->Checked;
+		if (!edycja && !ZmianyWSiatceObsluzone()) {
+			zmianaTrybuWToku = true;
+			chkEdycjaSiatki->Checked = true;   // anulowano: zostajemy w trybie edycji
+			zmianaTrybuWToku = false;
+			return;
+		}
+		grdAktorzy->ReadOnly = !edycja;
+		UstawKolumnyAktorow();
+		btnZapiszSiatke->Enabled = edycja;
+		grpDaneAktora->Enabled = !edycja;
+		if (edycja) {
+			lblStatus->Text = L"Edycja w siatce: zmień imię lub nazwisko, potem kliknij „Zapisz siatkę”";
+		}
+		else {
+			lblStatus->Text = L"Edycja w siatce wyłączona";
+		}
+	}
+
+	private: System::Void btnZapiszSiatke_Click(System::Object^ sender, System::EventArgs^ e) {
+		ZapiszZmianyWSiatce(true);
+	}
+
+	private: System::Void grdAktorzy_CellValidating(System::Object^ sender, System::Windows::Forms::DataGridViewCellValidatingEventArgs^ e) {
+		if (grdAktorzy->ReadOnly || e->RowIndex < 0) { return; }
+		String^ kolumna = grdAktorzy->Columns[e->ColumnIndex]->Name;
+		if (!kolumna->Equals(L"Imie") && !kolumna->Equals(L"Nazwisko")) { return; }
+		if (String::IsNullOrWhiteSpace(Convert::ToString(e->FormattedValue))) {
+			grdAktorzy->Rows[e->RowIndex]->ErrorText = L"Imię i nazwisko nie mogą być puste.";
+			e->Cancel = true;
+		}
+	}
+
+	private: System::Void grdAktorzy_CellEndEdit(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e) {
+		grdAktorzy->Rows[e->RowIndex]->ErrorText = String::Empty;
+		String^ kolumna = grdAktorzy->Columns[e->ColumnIndex]->Name;
+		if (!kolumna->Equals(L"Imie") && !kolumna->Equals(L"Nazwisko")) { return; }
+		DataGridViewCell^ komorka = grdAktorzy->Rows[e->RowIndex]->Cells[e->ColumnIndex];
+		String^ tekst = Convert::ToString(komorka->Value);
+		String^ poprawiony = tekst->Trim()->ToUpper();   // konwencja bazy sakila: wielkie litery
+		if (!tekst->Equals(poprawiony)) { komorka->Value = poprawiony; }
+	}
+
+	private: System::Void FormAktorzy_FormClosing(System::Object^ sender, System::Windows::Forms::FormClosingEventArgs^ e) {
+		if (!ZmianyWSiatceObsluzone()) { e->Cancel = true; }
 	}
 	};
 }

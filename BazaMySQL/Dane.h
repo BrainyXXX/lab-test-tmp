@@ -170,6 +170,18 @@ namespace BazaMySQL {
 			polaczenie.Open();
 			return polecenie.ExecuteNonQuery();
 		}
+
+		// U: zapis zmian wprowadzonych bezpośrednio w siatce.
+		// MySqlCommandBuilder buduje polecenie UPDATE na podstawie zapytania SELECT z kluczem głównym.
+		static int ZapiszSiatke(DataTable^ tabela) {
+			MySqlConnection polaczenie(Konfiguracja::ConnectionString());
+			MySqlDataAdapter adapter(
+				L"SELECT actor_id AS Id, first_name AS Imie, last_name AS Nazwisko FROM actor",
+				%polaczenie);
+			MySqlCommandBuilder budowniczy(%adapter);
+			budowniczy.ConflictOption = ConflictOption::OverwriteChanges;   // WHERE tylko po kluczu
+			return adapter.Update(tabela);
+		}
 	};
 
 	public ref class FilmRepozytorium abstract sealed {
