@@ -24,6 +24,9 @@ namespace BazaMySQL {
 			stronaBiezaca = 0;
 			liczbaStron = 1;
 			formularzGotowy = false;
+			filmyBiezaceId = 0;
+			filmyOczekujaceId = 0;
+			filmyCzekaja = false;
 		}
 
 	protected:
@@ -61,6 +64,8 @@ namespace BazaMySQL {
 	private: System::Windows::Forms::StatusStrip^ statusStrip1;
 	private: System::Windows::Forms::ToolStripStatusLabel^ lblStatus;
 	private: System::Windows::Forms::Timer^ tmrSzukaj;
+	private: System::ComponentModel::BackgroundWorker^ bwOdswiez;
+	private: System::ComponentModel::BackgroundWorker^ bwFilmy;
 
 	private:
 		/// <summary>
@@ -72,6 +77,19 @@ namespace BazaMySQL {
 		int stronaBiezaca;       // numer strony od 0
 		int liczbaStron;
 		bool formularzGotowy;    // false do końca FormAktorzy_Load
+
+		// odczyt w wątku roboczym: żądanie, które się wykonuje, i to, które czeka na swoją kolej
+		ParametryListy^ biezace;
+		bool biezaceWyczysc;
+		String^ biezacyKomunikat;
+		ParametryListy^ oczekujace;
+		bool oczekujaceWyczysc;
+		String^ oczekujacyKomunikat;
+
+		// filmy aktora wczytywane w drugim wątku roboczym
+		int filmyBiezaceId;
+		int filmyOczekujaceId;
+		bool filmyCzekaja;
 
 #pragma region Windows Form Designer generated code
 		/// <summary>
@@ -105,6 +123,8 @@ namespace BazaMySQL {
 			this->statusStrip1 = (gcnew System::Windows::Forms::StatusStrip());
 			this->lblStatus = (gcnew System::Windows::Forms::ToolStripStatusLabel());
 			this->tmrSzukaj = (gcnew System::Windows::Forms::Timer(this->components));
+			this->bwOdswiez = (gcnew System::ComponentModel::BackgroundWorker());
+			this->bwFilmy = (gcnew System::ComponentModel::BackgroundWorker());
 			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->splAktorzyFilmy))->BeginInit();
 			this->splAktorzyFilmy->Panel1->SuspendLayout();
 			this->splAktorzyFilmy->Panel2->SuspendLayout();
@@ -380,6 +400,16 @@ namespace BazaMySQL {
 			this->tmrSzukaj->Interval = 300;
 			this->tmrSzukaj->Tick += gcnew System::EventHandler(this, &FormAktorzy::tmrSzukaj_Tick);
 			// 
+			// bwOdswiez
+			// 
+			this->bwOdswiez->DoWork += gcnew System::ComponentModel::DoWorkEventHandler(this, &FormAktorzy::bwOdswiez_DoWork);
+			this->bwOdswiez->RunWorkerCompleted += gcnew System::ComponentModel::RunWorkerCompletedEventHandler(this, &FormAktorzy::bwOdswiez_RunWorkerCompleted);
+			// 
+			// bwFilmy
+			// 
+			this->bwFilmy->DoWork += gcnew System::ComponentModel::DoWorkEventHandler(this, &FormAktorzy::bwFilmy_DoWork);
+			this->bwFilmy->RunWorkerCompleted += gcnew System::ComponentModel::RunWorkerCompletedEventHandler(this, &FormAktorzy::bwFilmy_RunWorkerCompleted);
+			// 
 			// FormAktorzy
 			// 
 			this->AutoScaleDimensions = System::Drawing::SizeF(6, 13);
@@ -441,17 +471,38 @@ namespace BazaMySQL {
 		}
 
 		void Odswiez(int idDoZaznaczenia) {
-			try {
-				ParametryListy^ parametry = gcnew ParametryListy();
-				parametry->Fraza = txtSzukaj->Text->Trim();
-				parametry->NaStrone = NaStrone();
-				parametry->NumerStrony = stronaBiezaca;
-				parametry->IdDoZaznaczenia = idDoZaznaczenia;
-				PokazListe(AktorRepozytorium::PobierzStrone(parametry), idDoZaznaczenia);
+			Odswiez(idDoZaznaczenia, false, nullptr);
+		}
+
+		// Lista jest pobierana w wątku roboczym (BackgroundWorker), więc okno nie zamarza.
+		// Czyszczenie pól i komunikat w pasku statusu stosujemy dopiero po wczytaniu nowej listy.
+		void Odswiez(int idDoZaznaczenia, bool wyczyscPola, String^ komunikat) {
+			ParametryListy^ parametry = gcnew ParametryListy();
+			parametry->Fraza = txtSzukaj->Text->Trim();
+			parametry->NaStrone = NaStrone();
+			parametry->NumerStrony = stronaBiezaca;
+			parametry->IdDoZaznaczenia = idDoZaznaczenia;
+			if (oczekujace != nullptr) {   // poprzednie żądanie jeszcze czeka: przejmij jego ustawienia
+				wyczyscPola = wyczyscPola || oczekujaceWyczysc;
+				if (komunikat == nullptr) { komunikat = oczekujacyKomunikat; }
+				if (idDoZaznaczenia <= 0) { parametry->IdDoZaznaczenia = oczekujace->IdDoZaznaczenia; }
 			}
-			catch (Exception^ ex) {
-				PokazBlad(ex);
-			}
+			oczekujace = parametry;
+			oczekujaceWyczysc = wyczyscPola;
+			oczekujacyKomunikat = komunikat;
+			if (!bwOdswiez->IsBusy) { UruchomOdswiezanie(); }
+		}
+
+		void UruchomOdswiezanie() {
+			biezace = oczekujace;
+			biezaceWyczysc = oczekujaceWyczysc;
+			biezacyKomunikat = oczekujacyKomunikat;
+			oczekujace = nullptr;
+			oczekujaceWyczysc = false;
+			oczekujacyKomunikat = nullptr;
+			lblStatus->Text = L"Wczytywanie danych…";
+			this->UseWaitCursor = true;
+			bwOdswiez->RunWorkerAsync(biezace);
 		}
 
 		void PokazListe(StronaListy^ wynik, int idDoZaznaczenia) {
@@ -515,23 +566,24 @@ namespace BazaMySQL {
 			txtImie->Focus();
 		}
 
-		// Filmy wybranego aktora w drugiej siatce (tylko odczyt)
+		// Filmy wybranego aktora w drugiej siatce (tylko odczyt), wczytywane w wątku roboczym
 		void PokazFilmy(int idAktora) {
-			if (idAktora <= 0) {
+			if (!filmyCzekaja && idAktora == filmyBiezaceId) { return; }   // te filmy już są albo się wczytują
+			filmyOczekujaceId = idAktora;
+			filmyCzekaja = true;
+			if (!bwFilmy->IsBusy) { UruchomFilmy(); }
+		}
+
+		void UruchomFilmy() {
+			filmyCzekaja = false;
+			filmyBiezaceId = filmyOczekujaceId;
+			if (filmyBiezaceId <= 0) {
 				grdFilmy->DataSource = nullptr;
 				grpFilmy->Text = L"Filmy aktora";
 				return;
 			}
-			try {
-				DataTable^ filmy = FilmRepozytorium::PobierzDlaAktora(idAktora);
-				grdFilmy->DataSource = filmy;
-				UstawKolumnyFilmow();
-				grpFilmy->Text = String::Format(L"Filmy aktora ({0})", filmy->Rows->Count);
-			}
-			catch (Exception^) {
-				grdFilmy->DataSource = nullptr;
-				grpFilmy->Text = L"Filmy aktora (błąd odczytu)";
-			}
+			grpFilmy->Text = L"Filmy aktora (wczytywanie…)";
+			bwFilmy->RunWorkerAsync(filmyBiezaceId);
 		}
 
 		void UstawKolumnyFilmow() {
@@ -596,9 +648,8 @@ namespace BazaMySQL {
 		try {
 			int noweId = AktorRepozytorium::Dodaj(
 				txtImie->Text->Trim()->ToUpper(), txtNazwisko->Text->Trim()->ToUpper());
-			Odswiez(noweId);
-			WyczyscPola();   // formularz gotowy na kolejny wpis
-			lblStatus->Text = String::Format(L"Dodano aktora (id = {0})", noweId);
+			// po wczytaniu listy: zaznacz nowy rekord i wyczyść pola (formularz gotowy na kolejny wpis)
+			Odswiez(noweId, true, String::Format(L"Dodano aktora (id = {0})", noweId));
 		}
 		catch (Exception^ ex) {
 			PokazBlad(ex);
@@ -615,8 +666,7 @@ namespace BazaMySQL {
 		try {
 			AktorRepozytorium::Zmien(id,
 				txtImie->Text->Trim()->ToUpper(), txtNazwisko->Text->Trim()->ToUpper());
-			Odswiez(id);
-			lblStatus->Text = String::Format(L"Zapisano zmiany (id = {0})", id);
+			Odswiez(id, false, String::Format(L"Zapisano zmiany (id = {0})", id));
 		}
 		catch (Exception^ ex) {
 			PokazBlad(ex);
@@ -637,8 +687,7 @@ namespace BazaMySQL {
 		}
 		try {
 			AktorRepozytorium::Usun(id);
-			Odswiez(-1);
-			lblStatus->Text = String::Format(L"Usunięto aktora (id = {0})", id);
+			Odswiez(-1, false, String::Format(L"Usunięto aktora (id = {0})", id));
 		}
 		catch (Exception^ ex) {
 			PokazBlad(ex);
@@ -663,6 +712,64 @@ namespace BazaMySQL {
 		if (!formularzGotowy) { return; }
 		stronaBiezaca = 0;
 		Odswiez(WybraneId());   // zostań przy zaznaczonym aktorze
+	}
+
+	private: System::Void bwOdswiez_DoWork(System::Object^ sender, System::ComponentModel::DoWorkEventArgs^ e) {
+		// wątek roboczy: tylko zapytanie do bazy, bez dotykania kontrolek
+		try {
+			e->Result = AktorRepozytorium::PobierzStrone(safe_cast<ParametryListy^>(e->Argument));
+		}
+		catch (Exception^ ex) {
+			e->Result = ex;   // błąd pokażemy w wątku okna
+		}
+	}
+
+	private: System::Void bwOdswiez_RunWorkerCompleted(System::Object^ sender, System::ComponentModel::RunWorkerCompletedEventArgs^ e) {
+		this->UseWaitCursor = false;
+		if (oczekujace != nullptr) {
+			// w międzyczasie przyszło nowsze żądanie, więc ten wynik jest nieaktualny
+			if (biezaceWyczysc) { oczekujaceWyczysc = true; }
+			if (oczekujacyKomunikat == nullptr) { oczekujacyKomunikat = biezacyKomunikat; }
+			if (oczekujace->IdDoZaznaczenia <= 0) { oczekujace->IdDoZaznaczenia = biezace->IdDoZaznaczenia; }
+			UruchomOdswiezanie();
+			return;
+		}
+		Exception^ blad = e->Error;
+		if (blad == nullptr) { blad = dynamic_cast<Exception^>(e->Result); }
+		if (blad != nullptr) {
+			if (biezaceWyczysc) { WyczyscPola(); }
+			PokazBlad(blad);
+			return;
+		}
+		PokazListe(safe_cast<StronaListy^>(e->Result), biezace->IdDoZaznaczenia);
+		if (biezaceWyczysc) { WyczyscPola(); }
+		if (biezacyKomunikat != nullptr) { lblStatus->Text = biezacyKomunikat; }
+	}
+
+	private: System::Void bwFilmy_DoWork(System::Object^ sender, System::ComponentModel::DoWorkEventArgs^ e) {
+		try {
+			e->Result = FilmRepozytorium::PobierzDlaAktora(safe_cast<int>(e->Argument));
+		}
+		catch (Exception^ ex) {
+			e->Result = ex;
+		}
+	}
+
+	private: System::Void bwFilmy_RunWorkerCompleted(System::Object^ sender, System::ComponentModel::RunWorkerCompletedEventArgs^ e) {
+		if (filmyCzekaja) {   // w międzyczasie wybrano innego aktora
+			UruchomFilmy();
+			return;
+		}
+		DataTable^ filmy = (e->Error == nullptr) ? dynamic_cast<DataTable^>(e->Result) : nullptr;
+		if (filmy == nullptr) {
+			grdFilmy->DataSource = nullptr;
+			grpFilmy->Text = L"Filmy aktora (błąd odczytu)";
+			filmyBiezaceId = 0;   // przy następnym wyborze spróbuj ponownie
+			return;
+		}
+		grdFilmy->DataSource = filmy;
+		UstawKolumnyFilmow();
+		grpFilmy->Text = String::Format(L"Filmy aktora ({0})", filmy->Rows->Count);
 	}
 	};
 }
