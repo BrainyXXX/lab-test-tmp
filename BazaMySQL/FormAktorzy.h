@@ -49,6 +49,7 @@ namespace BazaMySQL {
 	private: System::Windows::Forms::Button^ btnDodaj;
 	private: System::Windows::Forms::Button^ btnZapisz;
 	private: System::Windows::Forms::Button^ btnUsun;
+	private: System::Windows::Forms::Button^ btnWyczysc;
 	private: System::Windows::Forms::StatusStrip^ statusStrip1;
 	private: System::Windows::Forms::ToolStripStatusLabel^ lblStatus;
 
@@ -70,6 +71,7 @@ namespace BazaMySQL {
 			this->btnOdswiez = (gcnew System::Windows::Forms::Button());
 			this->grdAktorzy = (gcnew System::Windows::Forms::DataGridView());
 			this->grpDaneAktora = (gcnew System::Windows::Forms::GroupBox());
+			this->btnWyczysc = (gcnew System::Windows::Forms::Button());
 			this->btnUsun = (gcnew System::Windows::Forms::Button());
 			this->btnZapisz = (gcnew System::Windows::Forms::Button());
 			this->btnDodaj = (gcnew System::Windows::Forms::Button());
@@ -124,12 +126,14 @@ namespace BazaMySQL {
 			this->grdAktorzy->Name = L"grdAktorzy";
 			this->grdAktorzy->Size = System::Drawing::Size(760, 312);
 			this->grdAktorzy->TabIndex = 3;
+			this->grdAktorzy->CellClick += gcnew System::Windows::Forms::DataGridViewCellEventHandler(this, &FormAktorzy::grdAktorzy_CellClick);
 			this->grdAktorzy->SelectionChanged += gcnew System::EventHandler(this, &FormAktorzy::grdAktorzy_SelectionChanged);
 			//
 			// grpDaneAktora
 			//
 			this->grpDaneAktora->Anchor = static_cast<System::Windows::Forms::AnchorStyles>(((System::Windows::Forms::AnchorStyles::Bottom | System::Windows::Forms::AnchorStyles::Left)
 				| System::Windows::Forms::AnchorStyles::Right));
+			this->grpDaneAktora->Controls->Add(this->btnWyczysc);
 			this->grpDaneAktora->Controls->Add(this->btnUsun);
 			this->grpDaneAktora->Controls->Add(this->btnZapisz);
 			this->grpDaneAktora->Controls->Add(this->btnDodaj);
@@ -143,6 +147,17 @@ namespace BazaMySQL {
 			this->grpDaneAktora->TabIndex = 4;
 			this->grpDaneAktora->TabStop = false;
 			this->grpDaneAktora->Text = L"Dane aktora";
+			// 
+			// btnWyczysc
+			// 
+			this->btnWyczysc->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Top | System::Windows::Forms::AnchorStyles::Right));
+			this->btnWyczysc->Location = System::Drawing::Point(662, 20);
+			this->btnWyczysc->Name = L"btnWyczysc";
+			this->btnWyczysc->Size = System::Drawing::Size(90, 23);
+			this->btnWyczysc->TabIndex = 4;
+			this->btnWyczysc->Text = L"Wyczyść";
+			this->btnWyczysc->UseVisualStyleBackColor = true;
+			this->btnWyczysc->Click += gcnew System::EventHandler(this, &FormAktorzy::btnWyczysc_Click);
 			//
 			// btnUsun
 			//
@@ -173,6 +188,7 @@ namespace BazaMySQL {
 			this->btnDodaj->TabIndex = 5;
 			this->btnDodaj->Text = L"Dodaj";
 			this->btnDodaj->UseVisualStyleBackColor = true;
+			this->btnDodaj->Click += gcnew System::EventHandler(this, &FormAktorzy::btnDodaj_Click);
 			//
 			// txtNazwisko
 			//
@@ -181,7 +197,7 @@ namespace BazaMySQL {
 			this->txtNazwisko->Location = System::Drawing::Point(376, 22);
 			this->txtNazwisko->MaxLength = 45;
 			this->txtNazwisko->Name = L"txtNazwisko";
-			this->txtNazwisko->Size = System::Drawing::Size(376, 20);
+			this->txtNazwisko->Size = System::Drawing::Size(280, 20);
 			this->txtNazwisko->TabIndex = 3;
 			//
 			// lblNazwisko
@@ -295,6 +311,22 @@ namespace BazaMySQL {
 			lblStatus->Text = L"Operacja nie powiodła się";
 		}
 
+		bool DaneSaPoprawne() {
+			if (String::IsNullOrWhiteSpace(txtImie->Text) ||
+				String::IsNullOrWhiteSpace(txtNazwisko->Text)) {
+				MessageBox::Show(L"Podaj imię i nazwisko.", L"Brak danych",
+					MessageBoxButtons::OK, MessageBoxIcon::Warning);
+				return false;
+			}
+			return true;
+		}
+
+		void WyczyscPola() {
+			txtImie->Clear();
+			txtNazwisko->Clear();
+			txtImie->Focus();
+		}
+
 	private: System::Void FormAktorzy_Load(System::Object^ sender, System::EventArgs^ e) {
 		grdAktorzy->ReadOnly = true;
 		grdAktorzy->AllowUserToAddRows = false;
@@ -322,6 +354,28 @@ namespace BazaMySQL {
 	private: System::Void btnOdswiez_Click(System::Object^ sender, System::EventArgs^ e) {
 		if (txtSzukaj->Text->Length > 0) { txtSzukaj->Clear(); }  // wywoła TextChanged
 		else { Odswiez(-1); }
+	}
+
+	private: System::Void grdAktorzy_CellClick(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e) {
+		grdAktorzy_SelectionChanged(sender, e);   // wczytaj dane klikniętego wiersza do pól
+	}
+
+	private: System::Void btnWyczysc_Click(System::Object^ sender, System::EventArgs^ e) {
+		WyczyscPola();
+	}
+
+	private: System::Void btnDodaj_Click(System::Object^ sender, System::EventArgs^ e) {
+		if (!DaneSaPoprawne()) { return; }
+		try {
+			int noweId = AktorRepozytorium::Dodaj(
+				txtImie->Text->Trim()->ToUpper(), txtNazwisko->Text->Trim()->ToUpper());
+			Odswiez(noweId);
+			WyczyscPola();   // formularz gotowy na kolejny wpis
+			lblStatus->Text = String::Format(L"Dodano aktora (id = {0})", noweId);
+		}
+		catch (Exception^ ex) {
+			PokazBlad(ex);
+		}
 	}
 	};
 }

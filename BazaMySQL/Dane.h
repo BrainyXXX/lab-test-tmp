@@ -43,5 +43,18 @@ namespace BazaMySQL {
 			adapter.Fill(tabela);
 			return tabela;
 		}
+
+		// C: dodanie aktora, zwraca nowy actor_id
+		static int Dodaj(String^ imie, String^ nazwisko) {
+			MySqlConnection polaczenie(Konfiguracja::ConnectionString());
+			MySqlCommand polecenie(
+				L"INSERT INTO actor (first_name, last_name) VALUES (@imie, @nazwisko)",
+				%polaczenie);
+			polecenie.Parameters->AddWithValue(L"@imie", imie);
+			polecenie.Parameters->AddWithValue(L"@nazwisko", nazwisko);
+			polaczenie.Open();
+			polecenie.ExecuteNonQuery();
+			return (int)polecenie.LastInsertedId;
+		}
 	};
 }
