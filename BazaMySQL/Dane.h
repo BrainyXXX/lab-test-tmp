@@ -80,4 +80,27 @@ namespace BazaMySQL {
 			return polecenie.ExecuteNonQuery();
 		}
 	};
+
+	public ref class FilmRepozytorium abstract sealed {
+	public:
+		// R: filmy, w których zagrał aktor (złączenie film_actor i film), tylko odczyt
+		static DataTable^ PobierzDlaAktora(int idAktora) {
+			MySqlConnection polaczenie(Konfiguracja::ConnectionString());
+			MySqlCommand polecenie(
+				L"SELECT f.film_id AS Id, f.title AS Tytul, f.release_year AS Rok, c.name AS Kategoria "
+				L"FROM film_actor fa "
+				L"JOIN film f ON f.film_id = fa.film_id "
+				L"LEFT JOIN film_category fc ON fc.film_id = f.film_id "
+				L"LEFT JOIN category c ON c.category_id = fc.category_id "
+				L"WHERE fa.actor_id = @id "
+				L"ORDER BY f.title",
+				%polaczenie);
+			polecenie.Parameters->AddWithValue(L"@id", idAktora);
+
+			MySqlDataAdapter adapter(%polecenie);
+			DataTable^ tabela = gcnew DataTable();
+			adapter.Fill(tabela);
+			return tabela;
+		}
+	};
 }

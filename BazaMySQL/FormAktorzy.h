@@ -40,7 +40,10 @@ namespace BazaMySQL {
 	private: System::Windows::Forms::Label^ lblSzukaj;
 	private: System::Windows::Forms::TextBox^ txtSzukaj;
 	private: System::Windows::Forms::Button^ btnOdswiez;
+	private: System::Windows::Forms::SplitContainer^ splAktorzyFilmy;
 	private: System::Windows::Forms::DataGridView^ grdAktorzy;
+	private: System::Windows::Forms::GroupBox^ grpFilmy;
+	private: System::Windows::Forms::DataGridView^ grdFilmy;
 	private: System::Windows::Forms::GroupBox^ grpDaneAktora;
 	private: System::Windows::Forms::Label^ lblImie;
 	private: System::Windows::Forms::TextBox^ txtImie;
@@ -71,69 +74,124 @@ namespace BazaMySQL {
 			this->lblSzukaj = (gcnew System::Windows::Forms::Label());
 			this->txtSzukaj = (gcnew System::Windows::Forms::TextBox());
 			this->btnOdswiez = (gcnew System::Windows::Forms::Button());
+			this->splAktorzyFilmy = (gcnew System::Windows::Forms::SplitContainer());
 			this->grdAktorzy = (gcnew System::Windows::Forms::DataGridView());
+			this->grpFilmy = (gcnew System::Windows::Forms::GroupBox());
+			this->grdFilmy = (gcnew System::Windows::Forms::DataGridView());
 			this->grpDaneAktora = (gcnew System::Windows::Forms::GroupBox());
-			this->btnWyczysc = (gcnew System::Windows::Forms::Button());
-			this->btnUsun = (gcnew System::Windows::Forms::Button());
-			this->btnZapisz = (gcnew System::Windows::Forms::Button());
-			this->btnDodaj = (gcnew System::Windows::Forms::Button());
-			this->txtNazwisko = (gcnew System::Windows::Forms::TextBox());
-			this->lblNazwisko = (gcnew System::Windows::Forms::Label());
-			this->txtImie = (gcnew System::Windows::Forms::TextBox());
 			this->lblImie = (gcnew System::Windows::Forms::Label());
+			this->txtImie = (gcnew System::Windows::Forms::TextBox());
+			this->lblNazwisko = (gcnew System::Windows::Forms::Label());
+			this->txtNazwisko = (gcnew System::Windows::Forms::TextBox());
+			this->btnDodaj = (gcnew System::Windows::Forms::Button());
+			this->btnZapisz = (gcnew System::Windows::Forms::Button());
+			this->btnUsun = (gcnew System::Windows::Forms::Button());
+			this->btnWyczysc = (gcnew System::Windows::Forms::Button());
 			this->statusStrip1 = (gcnew System::Windows::Forms::StatusStrip());
 			this->lblStatus = (gcnew System::Windows::Forms::ToolStripStatusLabel());
 			this->tmrSzukaj = (gcnew System::Windows::Forms::Timer(this->components));
+			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->splAktorzyFilmy))->BeginInit();
+			this->splAktorzyFilmy->Panel1->SuspendLayout();
+			this->splAktorzyFilmy->Panel2->SuspendLayout();
+			this->splAktorzyFilmy->SuspendLayout();
 			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->grdAktorzy))->BeginInit();
+			this->grpFilmy->SuspendLayout();
+			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->grdFilmy))->BeginInit();
 			this->grpDaneAktora->SuspendLayout();
 			this->statusStrip1->SuspendLayout();
 			this->SuspendLayout();
-			//
+			// 
 			// lblSzukaj
-			//
+			// 
 			this->lblSzukaj->AutoSize = true;
 			this->lblSzukaj->Location = System::Drawing::Point(12, 15);
 			this->lblSzukaj->Name = L"lblSzukaj";
 			this->lblSzukaj->Size = System::Drawing::Size(44, 13);
 			this->lblSzukaj->TabIndex = 0;
 			this->lblSzukaj->Text = L"Szukaj:";
-			//
+			// 
 			// txtSzukaj
-			//
+			// 
 			this->txtSzukaj->Anchor = static_cast<System::Windows::Forms::AnchorStyles>(((System::Windows::Forms::AnchorStyles::Top | System::Windows::Forms::AnchorStyles::Left)
 				| System::Windows::Forms::AnchorStyles::Right));
 			this->txtSzukaj->Location = System::Drawing::Point(62, 12);
 			this->txtSzukaj->Name = L"txtSzukaj";
-			this->txtSzukaj->Size = System::Drawing::Size(614, 20);
+			this->txtSzukaj->Size = System::Drawing::Size(714, 20);
 			this->txtSzukaj->TabIndex = 1;
 			this->txtSzukaj->TextChanged += gcnew System::EventHandler(this, &FormAktorzy::txtSzukaj_TextChanged);
-			//
+			// 
 			// btnOdswiez
-			//
+			// 
 			this->btnOdswiez->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Top | System::Windows::Forms::AnchorStyles::Right));
-			this->btnOdswiez->Location = System::Drawing::Point(682, 10);
+			this->btnOdswiez->Location = System::Drawing::Point(782, 10);
 			this->btnOdswiez->Name = L"btnOdswiez";
 			this->btnOdswiez->Size = System::Drawing::Size(90, 23);
 			this->btnOdswiez->TabIndex = 2;
 			this->btnOdswiez->Text = L"Odśwież";
 			this->btnOdswiez->UseVisualStyleBackColor = true;
 			this->btnOdswiez->Click += gcnew System::EventHandler(this, &FormAktorzy::btnOdswiez_Click);
-			//
-			// grdAktorzy
-			//
-			this->grdAktorzy->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((((System::Windows::Forms::AnchorStyles::Top | System::Windows::Forms::AnchorStyles::Bottom)
+			// 
+			// splAktorzyFilmy
+			// 
+			this->splAktorzyFilmy->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((((System::Windows::Forms::AnchorStyles::Top | System::Windows::Forms::AnchorStyles::Bottom)
 				| System::Windows::Forms::AnchorStyles::Left)
 				| System::Windows::Forms::AnchorStyles::Right));
+			this->splAktorzyFilmy->FixedPanel = System::Windows::Forms::FixedPanel::Panel2;
+			this->splAktorzyFilmy->Location = System::Drawing::Point(12, 38);
+			this->splAktorzyFilmy->Name = L"splAktorzyFilmy";
+			// 
+			// splAktorzyFilmy.Panel1
+			// 
+			this->splAktorzyFilmy->Panel1->Controls->Add(this->grdAktorzy);
+			// 
+			// splAktorzyFilmy.Panel2
+			// 
+			this->splAktorzyFilmy->Panel2->Controls->Add(this->grpFilmy);
+			this->splAktorzyFilmy->Size = System::Drawing::Size(860, 395);
+			this->splAktorzyFilmy->SplitterDistance = 560;
+			this->splAktorzyFilmy->TabIndex = 5;
+			// 
+			// grdAktorzy
+			// 
 			this->grdAktorzy->ColumnHeadersHeightSizeMode = System::Windows::Forms::DataGridViewColumnHeadersHeightSizeMode::AutoSize;
-			this->grdAktorzy->Location = System::Drawing::Point(12, 38);
+			this->grdAktorzy->Dock = System::Windows::Forms::DockStyle::Fill;
+			this->grdAktorzy->Location = System::Drawing::Point(0, 0);
 			this->grdAktorzy->Name = L"grdAktorzy";
-			this->grdAktorzy->Size = System::Drawing::Size(760, 312);
-			this->grdAktorzy->TabIndex = 3;
+			this->grdAktorzy->Size = System::Drawing::Size(560, 395);
+			this->grdAktorzy->TabIndex = 0;
 			this->grdAktorzy->CellClick += gcnew System::Windows::Forms::DataGridViewCellEventHandler(this, &FormAktorzy::grdAktorzy_CellClick);
 			this->grdAktorzy->SelectionChanged += gcnew System::EventHandler(this, &FormAktorzy::grdAktorzy_SelectionChanged);
-			//
+			// 
+			// grpFilmy
+			// 
+			this->grpFilmy->Controls->Add(this->grdFilmy);
+			this->grpFilmy->Dock = System::Windows::Forms::DockStyle::Fill;
+			this->grpFilmy->Location = System::Drawing::Point(0, 0);
+			this->grpFilmy->Name = L"grpFilmy";
+			this->grpFilmy->Size = System::Drawing::Size(296, 395);
+			this->grpFilmy->TabIndex = 0;
+			this->grpFilmy->TabStop = false;
+			this->grpFilmy->Text = L"Filmy aktora";
+			// 
+			// grdFilmy
+			// 
+			this->grdFilmy->AllowUserToAddRows = false;
+			this->grdFilmy->AllowUserToDeleteRows = false;
+			this->grdFilmy->AllowUserToResizeRows = false;
+			this->grdFilmy->AutoSizeColumnsMode = System::Windows::Forms::DataGridViewAutoSizeColumnsMode::Fill;
+			this->grdFilmy->ColumnHeadersHeightSizeMode = System::Windows::Forms::DataGridViewColumnHeadersHeightSizeMode::AutoSize;
+			this->grdFilmy->Dock = System::Windows::Forms::DockStyle::Fill;
+			this->grdFilmy->Location = System::Drawing::Point(3, 16);
+			this->grdFilmy->MultiSelect = false;
+			this->grdFilmy->Name = L"grdFilmy";
+			this->grdFilmy->ReadOnly = true;
+			this->grdFilmy->RowHeadersVisible = false;
+			this->grdFilmy->SelectionMode = System::Windows::Forms::DataGridViewSelectionMode::FullRowSelect;
+			this->grdFilmy->Size = System::Drawing::Size(290, 376);
+			this->grdFilmy->TabIndex = 0;
+			// 
 			// grpDaneAktora
-			//
+			// 
 			this->grpDaneAktora->Anchor = static_cast<System::Windows::Forms::AnchorStyles>(((System::Windows::Forms::AnchorStyles::Bottom | System::Windows::Forms::AnchorStyles::Left)
 				| System::Windows::Forms::AnchorStyles::Right));
 			this->grpDaneAktora->Controls->Add(this->btnWyczysc);
@@ -144,104 +202,104 @@ namespace BazaMySQL {
 			this->grpDaneAktora->Controls->Add(this->lblNazwisko);
 			this->grpDaneAktora->Controls->Add(this->txtImie);
 			this->grpDaneAktora->Controls->Add(this->lblImie);
-			this->grpDaneAktora->Location = System::Drawing::Point(12, 356);
+			this->grpDaneAktora->Location = System::Drawing::Point(12, 439);
 			this->grpDaneAktora->Name = L"grpDaneAktora";
-			this->grpDaneAktora->Size = System::Drawing::Size(760, 92);
-			this->grpDaneAktora->TabIndex = 4;
+			this->grpDaneAktora->Size = System::Drawing::Size(860, 92);
+			this->grpDaneAktora->TabIndex = 13;
 			this->grpDaneAktora->TabStop = false;
 			this->grpDaneAktora->Text = L"Dane aktora";
 			// 
 			// btnWyczysc
 			// 
 			this->btnWyczysc->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Top | System::Windows::Forms::AnchorStyles::Right));
-			this->btnWyczysc->Location = System::Drawing::Point(662, 20);
+			this->btnWyczysc->Location = System::Drawing::Point(762, 20);
 			this->btnWyczysc->Name = L"btnWyczysc";
 			this->btnWyczysc->Size = System::Drawing::Size(90, 23);
 			this->btnWyczysc->TabIndex = 4;
 			this->btnWyczysc->Text = L"Wyczyść";
 			this->btnWyczysc->UseVisualStyleBackColor = true;
 			this->btnWyczysc->Click += gcnew System::EventHandler(this, &FormAktorzy::btnWyczysc_Click);
-			//
+			// 
 			// btnUsun
-			//
+			// 
 			this->btnUsun->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Top | System::Windows::Forms::AnchorStyles::Right));
-			this->btnUsun->Location = System::Drawing::Point(588, 58);
+			this->btnUsun->Location = System::Drawing::Point(762, 58);
 			this->btnUsun->Name = L"btnUsun";
 			this->btnUsun->Size = System::Drawing::Size(90, 23);
 			this->btnUsun->TabIndex = 7;
 			this->btnUsun->Text = L"Usuń";
 			this->btnUsun->UseVisualStyleBackColor = true;
 			this->btnUsun->Click += gcnew System::EventHandler(this, &FormAktorzy::btnUsun_Click);
-			//
+			// 
 			// btnZapisz
-			//
+			// 
 			this->btnZapisz->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Top | System::Windows::Forms::AnchorStyles::Right));
-			this->btnZapisz->Location = System::Drawing::Point(472, 58);
+			this->btnZapisz->Location = System::Drawing::Point(646, 58);
 			this->btnZapisz->Name = L"btnZapisz";
 			this->btnZapisz->Size = System::Drawing::Size(110, 23);
 			this->btnZapisz->TabIndex = 6;
 			this->btnZapisz->Text = L"Zapisz zmiany";
 			this->btnZapisz->UseVisualStyleBackColor = true;
 			this->btnZapisz->Click += gcnew System::EventHandler(this, &FormAktorzy::btnZapisz_Click);
-			//
+			// 
 			// btnDodaj
-			//
+			// 
 			this->btnDodaj->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Top | System::Windows::Forms::AnchorStyles::Right));
-			this->btnDodaj->Location = System::Drawing::Point(376, 58);
+			this->btnDodaj->Location = System::Drawing::Point(550, 58);
 			this->btnDodaj->Name = L"btnDodaj";
 			this->btnDodaj->Size = System::Drawing::Size(90, 23);
 			this->btnDodaj->TabIndex = 5;
 			this->btnDodaj->Text = L"Dodaj";
 			this->btnDodaj->UseVisualStyleBackColor = true;
 			this->btnDodaj->Click += gcnew System::EventHandler(this, &FormAktorzy::btnDodaj_Click);
-			//
+			// 
 			// txtNazwisko
-			//
+			// 
 			this->txtNazwisko->Anchor = static_cast<System::Windows::Forms::AnchorStyles>(((System::Windows::Forms::AnchorStyles::Top | System::Windows::Forms::AnchorStyles::Left)
 				| System::Windows::Forms::AnchorStyles::Right));
 			this->txtNazwisko->Location = System::Drawing::Point(376, 22);
 			this->txtNazwisko->MaxLength = 45;
 			this->txtNazwisko->Name = L"txtNazwisko";
-			this->txtNazwisko->Size = System::Drawing::Size(280, 20);
+			this->txtNazwisko->Size = System::Drawing::Size(380, 20);
 			this->txtNazwisko->TabIndex = 3;
-			//
+			// 
 			// lblNazwisko
-			//
+			// 
 			this->lblNazwisko->AutoSize = true;
 			this->lblNazwisko->Location = System::Drawing::Point(316, 25);
 			this->lblNazwisko->Name = L"lblNazwisko";
 			this->lblNazwisko->Size = System::Drawing::Size(56, 13);
 			this->lblNazwisko->TabIndex = 2;
 			this->lblNazwisko->Text = L"Nazwisko:";
-			//
+			// 
 			// txtImie
-			//
+			// 
 			this->txtImie->Location = System::Drawing::Point(48, 22);
 			this->txtImie->MaxLength = 45;
 			this->txtImie->Name = L"txtImie";
 			this->txtImie->Size = System::Drawing::Size(250, 20);
 			this->txtImie->TabIndex = 1;
-			//
+			// 
 			// lblImie
-			//
+			// 
 			this->lblImie->AutoSize = true;
 			this->lblImie->Location = System::Drawing::Point(12, 25);
 			this->lblImie->Name = L"lblImie";
 			this->lblImie->Size = System::Drawing::Size(30, 13);
 			this->lblImie->TabIndex = 0;
 			this->lblImie->Text = L"Imię:";
-			//
+			// 
 			// statusStrip1
-			//
+			// 
 			this->statusStrip1->Items->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(1) { this->lblStatus });
-			this->statusStrip1->Location = System::Drawing::Point(0, 459);
+			this->statusStrip1->Location = System::Drawing::Point(0, 539);
 			this->statusStrip1->Name = L"statusStrip1";
-			this->statusStrip1->Size = System::Drawing::Size(784, 22);
-			this->statusStrip1->TabIndex = 5;
+			this->statusStrip1->Size = System::Drawing::Size(884, 22);
+			this->statusStrip1->TabIndex = 14;
 			this->statusStrip1->Text = L"statusStrip1";
-			//
+			// 
 			// lblStatus
-			//
+			// 
 			this->lblStatus->Name = L"lblStatus";
 			this->lblStatus->Size = System::Drawing::Size(44, 17);
 			this->lblStatus->Text = L"Gotowe";
@@ -250,24 +308,30 @@ namespace BazaMySQL {
 			// 
 			this->tmrSzukaj->Interval = 300;
 			this->tmrSzukaj->Tick += gcnew System::EventHandler(this, &FormAktorzy::tmrSzukaj_Tick);
-			//
+			// 
 			// FormAktorzy
-			//
+			// 
 			this->AutoScaleDimensions = System::Drawing::SizeF(6, 13);
 			this->AutoScaleMode = System::Windows::Forms::AutoScaleMode::Font;
-			this->ClientSize = System::Drawing::Size(784, 481);
+			this->ClientSize = System::Drawing::Size(884, 561);
 			this->Controls->Add(this->statusStrip1);
 			this->Controls->Add(this->grpDaneAktora);
-			this->Controls->Add(this->grdAktorzy);
+			this->Controls->Add(this->splAktorzyFilmy);
 			this->Controls->Add(this->btnOdswiez);
 			this->Controls->Add(this->txtSzukaj);
 			this->Controls->Add(this->lblSzukaj);
-			this->MinimumSize = System::Drawing::Size(600, 420);
+			this->MinimumSize = System::Drawing::Size(780, 520);
 			this->Name = L"FormAktorzy";
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterScreen;
 			this->Text = L"Aktorzy (sakila)";
 			this->Load += gcnew System::EventHandler(this, &FormAktorzy::FormAktorzy_Load);
+			this->splAktorzyFilmy->Panel1->ResumeLayout(false);
+			this->splAktorzyFilmy->Panel2->ResumeLayout(false);
+			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->splAktorzyFilmy))->EndInit();
+			this->splAktorzyFilmy->ResumeLayout(false);
 			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->grdAktorzy))->EndInit();
+			this->grpFilmy->ResumeLayout(false);
+			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->grdFilmy))->EndInit();
 			this->grpDaneAktora->ResumeLayout(false);
 			this->grpDaneAktora->PerformLayout();
 			this->statusStrip1->ResumeLayout(false);
@@ -337,6 +401,33 @@ namespace BazaMySQL {
 			txtImie->Focus();
 		}
 
+		// Filmy wybranego aktora w drugiej siatce (tylko odczyt)
+		void PokazFilmy(int idAktora) {
+			if (idAktora <= 0) {
+				grdFilmy->DataSource = nullptr;
+				grpFilmy->Text = L"Filmy aktora";
+				return;
+			}
+			try {
+				DataTable^ filmy = FilmRepozytorium::PobierzDlaAktora(idAktora);
+				grdFilmy->DataSource = filmy;
+				UstawKolumnyFilmow();
+				grpFilmy->Text = String::Format(L"Filmy aktora ({0})", filmy->Rows->Count);
+			}
+			catch (Exception^) {
+				grdFilmy->DataSource = nullptr;
+				grpFilmy->Text = L"Filmy aktora (błąd odczytu)";
+			}
+		}
+
+		void UstawKolumnyFilmow() {
+			if (grdFilmy->Columns->Count == 0) { return; }
+			grdFilmy->Columns[L"Id"]->Visible = false;
+			grdFilmy->Columns[L"Tytul"]->HeaderText = L"Tytuł";
+			grdFilmy->Columns[L"Tytul"]->FillWeight = 200;
+			grdFilmy->Columns[L"Rok"]->FillWeight = 50;
+		}
+
 	private: System::Void FormAktorzy_Load(System::Object^ sender, System::EventArgs^ e) {
 		grdAktorzy->ReadOnly = true;
 		grdAktorzy->AllowUserToAddRows = false;
@@ -362,10 +453,12 @@ namespace BazaMySQL {
 		if (grdAktorzy->CurrentRow == nullptr) {
 			txtImie->Clear();
 			txtNazwisko->Clear();
+			PokazFilmy(-1);
 			return;
 		}
 		txtImie->Text = Convert::ToString(grdAktorzy->CurrentRow->Cells[L"Imie"]->Value);
 		txtNazwisko->Text = Convert::ToString(grdAktorzy->CurrentRow->Cells[L"Nazwisko"]->Value);
+		PokazFilmy(WybraneId());
 	}
 
 	private: System::Void btnOdswiez_Click(System::Object^ sender, System::EventArgs^ e) {
