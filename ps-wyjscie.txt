@@ -1,0 +1,28 @@
+== Testy UI 2026-12-17T21:42:51 ==
+Okno: Aktorzy (sakila), rozmiar 62,64,900,600, klient od 70,95
+punkt txtSzukaj -> ControlType.Pane '' id='66118'
+punkt txtImie -> ControlType.Pane 'CHRISTIAN' id='131584'
+punkt statusStrip1 -> ControlType.Text 'Liczba rekordów: 200' id=''
+punkt grdAktorzy -> ControlType.Edit 'Nazwisko Row 10, Not sorted.' id='4233189039'
+punkt grpFilmy -> ControlType.Group 'Filmy aktora (32)' id='131484'
+OK    1  Start programu: 200 rekordów, filmy pierwszego aktora  ::  Liczba rekordów: 200; Filmy aktora (32); zaznaczony: CHRISTIAN AKROYD
+OK    2  Wyszukiwanie "ed" zawęża listę  ::  Liczba rekordów: 4 (baza: 4)
+OK    4d  Opóźnione wyszukiwanie: lista zmienia się dopiero po ~300 ms  ::  po 100 ms: 'Liczba rekordów: 4', potem: 'Liczba rekordów: 0'
+OK    3  Fraza bez wyników: pusta siatka, pola edycji wyczyszczone  ::  Liczba rekordów: 0
+OK    9  SQL injection ' OR '1'='1 jako zwykły tekst  ::  Liczba rekordów: 0
+OK    4  Dodanie aktora z pustym nazwiskiem: ostrzeżenie, brak zapisu  ::  OK | Podaj imię i nazwisko.; w bazie 200
+OK    5  Dodanie poprawnego aktora: zaznaczony, pola puste, klik wiersza wczytuje dane  ::  Dodano aktora (id = 201); baza: ANNA TESTOWA; po kliknięciu: ANNA TESTOWA
+OK    6  Edycja nazwiska na PRÓBNA  ::  Zapisano zmiany (id = 201); baza: PRÓBNA (5052C393424E41)
+OK    7  Usunięcie własnego rekordu po potwierdzeniu  ::  Yes | No | Czy na pewno usunąć: ANNA PRÓBNA? -> Usunięto aktora (id = 201)
+OK    8  Usunięcie PENELOPE GUINESS: komunikat o powiązanych danych (1451), rekord zostaje  ::  OK | Nie można usunąć rekordu, bo są z nim powiązane inne dane (np. filmy).; status: Operacja nie powiodła się
+OK    11  Wyczyść przy zaznaczonym aktorze, potem Dodaj dodaje nowego  ::  zaznaczony był: CHRISTIAN AKROYD; Dodano aktora (id = 202); w bazie 201 (było 200)
+OK    D3  Stronicowanie: 25 na stronę, Następna, powrót do Wszystkie  ::  Liczba rekordów: 201 (na tej stronie: 25); w polach KOWALSKI; Strona 5 z 9 -> Strona 4 z 9 -> Strona 5 z 9
+BŁĄD  D3b  Po odświeżeniu listy pola i filmy pokazują zaznaczony wiersz  ::  w polach: JOHANSSON
+OK    D1  Edycja w siatce (MySqlCommandBuilder) z zamianą na wielkie litery  ::  Zapisano zmiany z siatki (wierszy: 1); baza: JANUSZ
+OK    D6  Eksport widocznej listy do CSV  ::  Zapisano listę do pliku eksport.csv (wierszy: 1); Id;Imię;Nazwisko;Zmieniono / 202;JANUSZ;KOWALSKI;2026-12-17 21:43:27
+OK    D2  Filmy aktora: liczba zgodna z bazą  ::  Filmy aktora (19)
+OK    D7  Kategorie: lista, dodanie, błąd 1451 dla Action, usunięcie własnej  ::  Liczba kategorii: 16; Dodano kategorię (id = 17); 1451: OK | Nie można usunąć kategorii, bo są do niej przypisane filmy.; Usunięto kategorię (id = 17)
+OK    zamkniecie  Zamknięcie aplikacji  ::  kod wyjścia 0
+OK    10  Brak zmiennej LAB_MYSQL_HASLO: czytelny komunikat zamiast awarii  ::  OK | Brak zmiennej środowiskowej LAB_MYSQL_HASLO.; Operacja nie powiodła się
+OK    1045  Złe hasło: komunikat o odmowie dostępu (1045)  ::  OK | Odmowa dostępu: sprawdź użytkownika i hasło do bazy.
+== Wynik: zaliczone 19, błędy 1 ==

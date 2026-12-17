@@ -1,0 +1,5 @@
+VS: 17.14.46; C++/CLI: C:\Program Files\Microsoft Visual Studio\2022\Enterprise; MSBuild: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\MSBuild\Current\Bin\MSBuild.exe
+Ekran: 1024x768; interaktywnie: True
+Connector/NET z dev.mysql.com jest niedostepny dla serwerow GitHuba (Technical Difficulties) - MySql.Data z NuGet
+Brak MySql.Data dla .NET 4.8 z MSI - NuGet
+MySql.Data z: D:\a\lab-test-tmp\lab-test-tmp\nugetlib (26.10.0.0)

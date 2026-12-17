@@ -1,0 +1,41 @@
+﻿ControlType.Window name='Aktorzy (sakila)' id='' class='WindowsForms10.Window.8.app.0.141b42a_r7_ad1' rect=62,64,900,600
+  ControlType.StatusBar name='statusStrip1' id='458838' class='WindowsForms10.Window.8.app.0.141b42a_r7_ad1' rect=70,634,884,22
+    ControlType.Text name='Liczba rekordów: 200' id='' class='' rect=71,637,117,17
+  ControlType.Group name='Dane aktora' id='131578' class='WindowsForms10.Window.8.app.0.141b42a_r7_ad1' rect=82,534,860,92
+    ControlType.Pane name='Wyczyść' id='655864' class='WindowsForms10.BUTTON.app.0.141b42a_r7_ad1' rect=844,554,90,23
+    ControlType.Pane name='Usuń' id='262434' class='WindowsForms10.BUTTON.app.0.141b42a_r7_ad1' rect=844,592,90,23
+    ControlType.Pane name='Zapisz zmiany' id='131580' class='WindowsForms10.BUTTON.app.0.141b42a_r7_ad1' rect=728,592,110,23
+    ControlType.Pane name='Dodaj' id='393696' class='WindowsForms10.BUTTON.app.0.141b42a_r7_ad1' rect=632,592,90,23
+    ControlType.Pane name='AKROYD' id='131640' class='WindowsForms10.EDIT.app.0.141b42a_r7_ad1' rect=458,556,380,20
+    ControlType.Text name='Nazwisko:' id='131582' class='WindowsForms10.STATIC.app.0.141b42a_r7_ad1' rect=398,559,56,13
+    ControlType.Pane name='CHRISTIAN' id='131584' class='WindowsForms10.EDIT.app.0.141b42a_r7_ad1' rect=130,556,250,20
+    ControlType.Text name='Imię:' id='458816' class='WindowsForms10.STATIC.app.0.141b42a_r7_ad1' rect=94,559,29,13
+  ControlType.Pane name='Zapisz siatkę' id='328152' class='WindowsForms10.BUTTON.app.0.141b42a_r7_ad1' rect=832,505,110,23
+  ControlType.Pane name='Edycja w siatce' id='131448' class='WindowsForms10.BUTTON.app.0.141b42a_r7_ad1' rect=726,509,100,17
+  ControlType.ComboBox name='Na stronę:' id='131304' class='WindowsForms10.COMBOBOX.app.0.141b42a_r7_ad1' rect=460,506,90,21 value='Wszystkie'
+    ControlType.Text name='Na stronę:' id='' class='' rect=460,506,90,21
+    ControlType.Button name='Open' id='' class='' rect=534,507,15,19
+  ControlType.Text name='Na stronę:' id='131486' class='WindowsForms10.STATIC.app.0.141b42a_r7_ad1' rect=400,510,56,13
+  ControlType.Text name='Strona 1 z 1' id='131480' class='WindowsForms10.STATIC.app.0.141b42a_r7_ad1' rect=296,510,64,13
+  ControlType.Pane name='Następna »' id='131472' class='WindowsForms10.BUTTON.app.0.141b42a_r7_ad1' rect=188,505,100,23
+  ControlType.Pane name='« Poprzednia' id='131478' class='WindowsForms10.BUTTON.app.0.141b42a_r7_ad1' rect=82,505,100,23
+  ControlType.Pane name='' id='131482' class='WindowsForms10.Window.8.app.0.141b42a_r7_ad1' rect=82,133,860,366
+    ControlType.Pane name='' id='131476' class='WindowsForms10.Window.8.app.0.141b42a_r7_ad1' rect=82,133,560,366
+      ControlType.Table name='DataGridView' id='197006' class='WindowsForms10.Window.8.app.0.141b42a_r7_ad1' rect=82,133,560,366
+        ControlType.Pane name='' id='66130' class='WindowsForms10.SCROLLBAR.app.0.141b42a_r7_ad1' rect=624,134,17,364
+        ControlType.Custom name='Top Row' id='' class='' rect=83,134,541,21
+        ControlType.Custom name='Row 0' id='' class='' rect=83,155,541,22
+        ControlType.Custom name='Row 1' id='' class='' rect=83,177,541,22
+        ControlType.Custom name='Row 2' id='' class='' rect=83,199,541,22
+        ControlType.Custom name='Row 3' id='' class='' rect=83,221,541,22
+        ControlType.Custom name='Row 4' id='' class='' rect=83,243,541,22
+        ControlType.Custom name='Row 5' id='' class='' rect=83,265,541,22
+        ControlType.Custom name='Row 6' id='' class='' rect=83,287,541,22
+        ControlType.Custom name='Row 7' id='' class='' rect=83,309,541,22
+        ControlType.Custom name='Row 8' id='' class='' rect=83,331,541,22
+        ControlType.Custom name='Row 9' id='' class='' rect=83,353,541,22
+    ControlType.Pane name='' id='131474' class='WindowsForms10.Window.8.app.0.141b42a_r7_ad1' rect=646,133,296,366
+      ControlType.Group name='Filmy aktora (32)' id='131484' class='WindowsForms10.Window.8.app.0.141b42a_r7_ad1' rect=646,133,296,366
+        ControlType.Table name='DataGridView' id='131456' class='WindowsForms10.Window.8.app.0.141b42a_r7_ad1' rect=649,149,290,347
+  ControlType.Pane name='Kategorie…' id='262522' class='WindowsForms10.BUTTON.app.0.141b42a_r7_ad1' rect=852,105,90,23
+  ControlType.Pane name='Eksport CSV…' id='131452' class='WindowsForms10.BUTTON.app.0.141b42a_r7_ad1' rect=756,105,90,23

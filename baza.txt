@@ -1,0 +1,28 @@
+downloads.mysql.com niedostepne - kopia z github.com/datacharmer/test_db
+mysql: [Warning] Using a password on the command line interface can be insecure.
+mysql: [Warning] Using a password on the command line interface can be insecure.
+mysql: [Warning] Using a password on the command line interface can be insecure.
++----------+
+| COUNT(*) |
++----------+
+|      200 |
++----------+
++-------------+-------------------+------+-----+-------------------+-----------------------------------------------+
+| Field       | Type              | Null | Key | Default           | Extra                                         |
++-------------+-------------------+------+-----+-------------------+-----------------------------------------------+
+| actor_id    | smallint unsigned | NO   | PRI | NULL              | auto_increment                                |
+| first_name  | varchar(45)       | NO   |     | NULL              |                                               |
+| last_name   | varchar(45)       | NO   | MUL | NULL              |                                               |
+| last_update | timestamp         | NO   |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED on update CURRENT_TIMESTAMP |
++-------------+-------------------+------+-----+-------------------+-----------------------------------------------+
++------------------------------------------------------------------------------+
+| Grants for lab_user@localhost                                                |
++------------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `lab_user`@`localhost`                                 |
+| GRANT SELECT, INSERT, UPDATE, DELETE ON `sakila`.* TO `lab_user`@`localhost` |
++------------------------------------------------------------------------------+
+mysql: [Warning] Using a password on the command line interface can be insecure.
+VERSION()
+8.4.13
+COUNT(*)
+200

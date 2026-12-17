@@ -1,0 +1,17 @@
+01 cfb2c43 kod=0 ostrzezen=0 :: Krok 2: pusty projekt CLR (.NET Framework 4.8) z formularzem FormAktorzy
+02 049583b kod=0 ostrzezen=0 :: Krok 3: warstwa danych – konfiguracja połączenia (hasło z LAB_MYSQL_HASLO) i odczyt aktorów
+03 ce996ae kod=0 ostrzezen=0 :: Krok 4: formularz z siatką aktorów, wyszukiwaniem i paskiem statusu
+04 329335d kod=0 ostrzezen=0 :: Krok 5: dodawanie aktora z walidacją, przycisk Wyczyść i wczytywanie klikniętego wiersza
+05 509af8a kod=0 ostrzezen=0 :: Krok 6: edycja imienia i nazwiska wybranego aktora
+06 1af4a5f kod=0 ostrzezen=0 :: Krok 7: usuwanie aktora z potwierdzeniem i obsługa błędów bazy (1451, 1045)
+07 7da344c kod=0 ostrzezen=0 :: Krok 9: skrypt SQL tworzący użytkownika lab_user (do pracy na innym komputerze)
+08 193a846 kod=0 ostrzezen=0 :: Dodatkowe 4: opóźnione wyszukiwanie – zapytanie 300 ms po ostatnim klawiszu (Timer)
+09 48cf78d kod=0 ostrzezen=0 :: Dodatkowe 2: filmy wybranego aktora w drugiej siatce (film_actor + film)
+10 6704d64 kod=0 ostrzezen=0 :: Dodatkowe 3: stronicowanie listy (LIMIT/OFFSET) z przyciskami Poprzednia i Następna
+11 c1c03fb kod=0 ostrzezen=0 :: Dodatkowe 5: odczyt listy i filmów w wątkach roboczych (BackgroundWorker) – okno nie zamarza
+12 9dd866d kod=0 ostrzezen=0 :: Dodatkowe 1: edycja imienia i nazwiska bezpośrednio w siatce (MySqlDataAdapter + MySqlCommandBuilder)
+13 da9a6bc kod=0 ostrzezen=0 :: Dodatkowe 6: eksport widocznej listy do pliku CSV
+14 d29385b kod=0 ostrzezen=0 :: Dodatkowe 7: ekran CRUD dla tabeli category (FormKategorie + KategoriaRepozytorium)
+ostatni commit Release|x64 kod=0
+ostatni commit Debug|x86 kod=0
+bledy kompilacji: 0

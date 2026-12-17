@@ -1,0 +1,6 @@
+
+  Program.cpp
+  .NETFramework,Version=v4.8.AssemblyAttributes.cpp
+  Generating Code...
+  Program.obj : MSIL module encountered; incremental linking is disabled for MSIL; performing full link
+  BazaMySQL.vcxproj -> D:\a\lab-test-tmp\lab-test-tmp\x64\Debug\BazaMySQL.exe
