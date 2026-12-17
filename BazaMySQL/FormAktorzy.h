@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "Dane.h"
+#include "FormKategorie.h"
 
 namespace BazaMySQL {
 
@@ -45,6 +46,7 @@ namespace BazaMySQL {
 	private: System::Windows::Forms::TextBox^ txtSzukaj;
 	private: System::Windows::Forms::Button^ btnOdswiez;
 	private: System::Windows::Forms::Button^ btnEksport;
+	private: System::Windows::Forms::Button^ btnKategorie;
 	private: System::Windows::Forms::SplitContainer^ splAktorzyFilmy;
 	private: System::Windows::Forms::DataGridView^ grdAktorzy;
 	private: System::Windows::Forms::GroupBox^ grpFilmy;
@@ -109,6 +111,7 @@ namespace BazaMySQL {
 			this->txtSzukaj = (gcnew System::Windows::Forms::TextBox());
 			this->btnOdswiez = (gcnew System::Windows::Forms::Button());
 			this->btnEksport = (gcnew System::Windows::Forms::Button());
+			this->btnKategorie = (gcnew System::Windows::Forms::Button());
 			this->splAktorzyFilmy = (gcnew System::Windows::Forms::SplitContainer());
 			this->grdAktorzy = (gcnew System::Windows::Forms::DataGridView());
 			this->grpFilmy = (gcnew System::Windows::Forms::GroupBox());
@@ -160,14 +163,14 @@ namespace BazaMySQL {
 				| System::Windows::Forms::AnchorStyles::Right));
 			this->txtSzukaj->Location = System::Drawing::Point(62, 12);
 			this->txtSzukaj->Name = L"txtSzukaj";
-			this->txtSzukaj->Size = System::Drawing::Size(618, 20);
+			this->txtSzukaj->Size = System::Drawing::Size(522, 20);
 			this->txtSzukaj->TabIndex = 1;
 			this->txtSzukaj->TextChanged += gcnew System::EventHandler(this, &FormAktorzy::txtSzukaj_TextChanged);
 			// 
 			// btnOdswiez
 			// 
 			this->btnOdswiez->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Top | System::Windows::Forms::AnchorStyles::Right));
-			this->btnOdswiez->Location = System::Drawing::Point(686, 10);
+			this->btnOdswiez->Location = System::Drawing::Point(590, 10);
 			this->btnOdswiez->Name = L"btnOdswiez";
 			this->btnOdswiez->Size = System::Drawing::Size(90, 23);
 			this->btnOdswiez->TabIndex = 2;
@@ -178,13 +181,24 @@ namespace BazaMySQL {
 			// btnEksport
 			// 
 			this->btnEksport->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Top | System::Windows::Forms::AnchorStyles::Right));
-			this->btnEksport->Location = System::Drawing::Point(782, 10);
+			this->btnEksport->Location = System::Drawing::Point(686, 10);
 			this->btnEksport->Name = L"btnEksport";
 			this->btnEksport->Size = System::Drawing::Size(90, 23);
 			this->btnEksport->TabIndex = 3;
 			this->btnEksport->Text = L"Eksport CSV…";
 			this->btnEksport->UseVisualStyleBackColor = true;
 			this->btnEksport->Click += gcnew System::EventHandler(this, &FormAktorzy::btnEksport_Click);
+			// 
+			// btnKategorie
+			// 
+			this->btnKategorie->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Top | System::Windows::Forms::AnchorStyles::Right));
+			this->btnKategorie->Location = System::Drawing::Point(782, 10);
+			this->btnKategorie->Name = L"btnKategorie";
+			this->btnKategorie->Size = System::Drawing::Size(90, 23);
+			this->btnKategorie->TabIndex = 4;
+			this->btnKategorie->Text = L"Kategorie…";
+			this->btnKategorie->UseVisualStyleBackColor = true;
+			this->btnKategorie->Click += gcnew System::EventHandler(this, &FormAktorzy::btnKategorie_Click);
 			// 
 			// splAktorzyFilmy
 			// 
@@ -471,6 +485,7 @@ namespace BazaMySQL {
 			this->Controls->Add(this->btnNastepna);
 			this->Controls->Add(this->btnPoprzednia);
 			this->Controls->Add(this->splAktorzyFilmy);
+			this->Controls->Add(this->btnKategorie);
 			this->Controls->Add(this->btnEksport);
 			this->Controls->Add(this->btnOdswiez);
 			this->Controls->Add(this->txtSzukaj);
@@ -982,6 +997,13 @@ namespace BazaMySQL {
 		catch (Exception^ ex) {
 			PokazBlad(ex);
 		}
+	}
+
+	private: System::Void btnKategorie_Click(System::Object^ sender, System::EventArgs^ e) {
+		FormKategorie okno;
+		okno.ShowDialog(this);
+		filmyBiezaceId = 0;          // nazwy kategorii mogły się zmienić: wczytaj filmy jeszcze raz
+		PokazFilmy(WybraneId());
 	}
 	};
 }

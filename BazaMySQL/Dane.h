@@ -206,4 +206,53 @@ namespace BazaMySQL {
 			return tabela;
 		}
 	};
+
+	// Zadanie dodatkowe 7: CRUD dla tabeli category (ten sam wzorzec repozytorium)
+	public ref class KategoriaRepozytorium abstract sealed {
+	public:
+		// R: pobranie kategorii z filtrem po nazwie
+		static DataTable^ Pobierz(String^ fraza) {
+			MySqlConnection polaczenie(Konfiguracja::ConnectionString());
+			MySqlCommand polecenie(
+				L"SELECT category_id AS Id, name AS Nazwa, last_update AS Zmieniono FROM category "
+				L"WHERE name LIKE @fraza ORDER BY name",
+				%polaczenie);
+			polecenie.Parameters->AddWithValue(L"@fraza", L"%" + fraza + L"%");
+
+			MySqlDataAdapter adapter(%polecenie);
+			DataTable^ tabela = gcnew DataTable();
+			adapter.Fill(tabela);
+			return tabela;
+		}
+
+		// C: dodanie kategorii, zwraca nowy category_id
+		static int Dodaj(String^ nazwa) {
+			MySqlConnection polaczenie(Konfiguracja::ConnectionString());
+			MySqlCommand polecenie(L"INSERT INTO category (name) VALUES (@nazwa)", %polaczenie);
+			polecenie.Parameters->AddWithValue(L"@nazwa", nazwa);
+			polaczenie.Open();
+			polecenie.ExecuteNonQuery();
+			return (int)polecenie.LastInsertedId;
+		}
+
+		// U: zmiana nazwy kategorii
+		static int Zmien(int id, String^ nazwa) {
+			MySqlConnection polaczenie(Konfiguracja::ConnectionString());
+			MySqlCommand polecenie(
+				L"UPDATE category SET name = @nazwa WHERE category_id = @id", %polaczenie);
+			polecenie.Parameters->AddWithValue(L"@nazwa", nazwa);
+			polecenie.Parameters->AddWithValue(L"@id", id);
+			polaczenie.Open();
+			return polecenie.ExecuteNonQuery();
+		}
+
+		// D: usunięcie kategorii
+		static int Usun(int id) {
+			MySqlConnection polaczenie(Konfiguracja::ConnectionString());
+			MySqlCommand polecenie(L"DELETE FROM category WHERE category_id = @id", %polaczenie);
+			polecenie.Parameters->AddWithValue(L"@id", id);
+			polaczenie.Open();
+			return polecenie.ExecuteNonQuery();
+		}
+	};
 }

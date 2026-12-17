@@ -136,10 +136,16 @@
     <ClInclude Include="FormAktorzy.h">
       <FileType>CppForm</FileType>
     </ClInclude>
+    <ClInclude Include="FormKategorie.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="FormAktorzy.resx">
       <DependentUpon>FormAktorzy.h</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FormKategorie.resx">
+      <DependentUpon>FormKategorie.h</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
