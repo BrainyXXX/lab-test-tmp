@@ -44,6 +44,7 @@ namespace BazaMySQL {
 	private: System::Windows::Forms::Label^ lblSzukaj;
 	private: System::Windows::Forms::TextBox^ txtSzukaj;
 	private: System::Windows::Forms::Button^ btnOdswiez;
+	private: System::Windows::Forms::Button^ btnEksport;
 	private: System::Windows::Forms::SplitContainer^ splAktorzyFilmy;
 	private: System::Windows::Forms::DataGridView^ grdAktorzy;
 	private: System::Windows::Forms::GroupBox^ grpFilmy;
@@ -107,6 +108,7 @@ namespace BazaMySQL {
 			this->lblSzukaj = (gcnew System::Windows::Forms::Label());
 			this->txtSzukaj = (gcnew System::Windows::Forms::TextBox());
 			this->btnOdswiez = (gcnew System::Windows::Forms::Button());
+			this->btnEksport = (gcnew System::Windows::Forms::Button());
 			this->splAktorzyFilmy = (gcnew System::Windows::Forms::SplitContainer());
 			this->grdAktorzy = (gcnew System::Windows::Forms::DataGridView());
 			this->grpFilmy = (gcnew System::Windows::Forms::GroupBox());
@@ -158,20 +160,31 @@ namespace BazaMySQL {
 				| System::Windows::Forms::AnchorStyles::Right));
 			this->txtSzukaj->Location = System::Drawing::Point(62, 12);
 			this->txtSzukaj->Name = L"txtSzukaj";
-			this->txtSzukaj->Size = System::Drawing::Size(714, 20);
+			this->txtSzukaj->Size = System::Drawing::Size(618, 20);
 			this->txtSzukaj->TabIndex = 1;
 			this->txtSzukaj->TextChanged += gcnew System::EventHandler(this, &FormAktorzy::txtSzukaj_TextChanged);
 			// 
 			// btnOdswiez
 			// 
 			this->btnOdswiez->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Top | System::Windows::Forms::AnchorStyles::Right));
-			this->btnOdswiez->Location = System::Drawing::Point(782, 10);
+			this->btnOdswiez->Location = System::Drawing::Point(686, 10);
 			this->btnOdswiez->Name = L"btnOdswiez";
 			this->btnOdswiez->Size = System::Drawing::Size(90, 23);
 			this->btnOdswiez->TabIndex = 2;
 			this->btnOdswiez->Text = L"Odśwież";
 			this->btnOdswiez->UseVisualStyleBackColor = true;
 			this->btnOdswiez->Click += gcnew System::EventHandler(this, &FormAktorzy::btnOdswiez_Click);
+			// 
+			// btnEksport
+			// 
+			this->btnEksport->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Top | System::Windows::Forms::AnchorStyles::Right));
+			this->btnEksport->Location = System::Drawing::Point(782, 10);
+			this->btnEksport->Name = L"btnEksport";
+			this->btnEksport->Size = System::Drawing::Size(90, 23);
+			this->btnEksport->TabIndex = 3;
+			this->btnEksport->Text = L"Eksport CSV…";
+			this->btnEksport->UseVisualStyleBackColor = true;
+			this->btnEksport->Click += gcnew System::EventHandler(this, &FormAktorzy::btnEksport_Click);
 			// 
 			// splAktorzyFilmy
 			// 
@@ -458,6 +471,7 @@ namespace BazaMySQL {
 			this->Controls->Add(this->btnNastepna);
 			this->Controls->Add(this->btnPoprzednia);
 			this->Controls->Add(this->splAktorzyFilmy);
+			this->Controls->Add(this->btnEksport);
 			this->Controls->Add(this->btnOdswiez);
 			this->Controls->Add(this->txtSzukaj);
 			this->Controls->Add(this->lblSzukaj);
@@ -604,6 +618,45 @@ namespace BazaMySQL {
 				PokazBlad(ex);
 				return false;
 			}
+		}
+
+		// pole CSV: daty w formacie ISO, cudzysłów wokół tekstu ze średnikiem, cudzysłowem lub końcem linii
+		static String^ PoleCsv(Object^ wartosc) {
+			String^ tekst;
+			if (wartosc == nullptr || dynamic_cast<DBNull^>(wartosc) != nullptr) {
+				tekst = String::Empty;
+			}
+			else if (wartosc->GetType() == DateTime::typeid) {
+				tekst = safe_cast<DateTime>(wartosc).ToString(L"yyyy-MM-dd HH:mm:ss");
+			}
+			else {
+				tekst = Convert::ToString(wartosc);
+			}
+			if (tekst->IndexOfAny(gcnew array<wchar_t>{ L';', L'"', L'\r', L'\n' }) >= 0) {
+				tekst = L"\"" + tekst->Replace(L"\"", L"\"\"") + L"\"";
+			}
+			return tekst;
+		}
+
+		// zapis widocznej listy (kolumny i wiersze w kolejności z siatki), UTF-8 z BOM, separator ";"
+		int ZapiszCsv(DataGridView^ siatka, String^ sciezka) {
+			System::IO::StreamWriter plik(sciezka, false, gcnew System::Text::UTF8Encoding(true));
+			System::Collections::Generic::List<String^>^ pola = gcnew System::Collections::Generic::List<String^>();
+			for each (DataGridViewColumn^ kolumna in siatka->Columns) {
+				if (kolumna->Visible) { pola->Add(PoleCsv(kolumna->HeaderText)); }
+			}
+			plik.WriteLine(String::Join(L";", pola->ToArray()));
+			int wiersze = 0;
+			for each (DataGridViewRow^ wiersz in siatka->Rows) {
+				if (wiersz->IsNewRow) { continue; }
+				pola->Clear();
+				for each (DataGridViewColumn^ kolumna in siatka->Columns) {
+					if (kolumna->Visible) { pola->Add(PoleCsv(wiersz->Cells[kolumna->Index]->Value)); }
+				}
+				plik.WriteLine(String::Join(L";", pola->ToArray()));
+				wiersze++;
+			}
+			return wiersze;
 		}
 
 		// przed przeładowaniem listy lub zamknięciem okna: co zrobić z niezapisanymi zmianami w siatce
@@ -907,6 +960,28 @@ namespace BazaMySQL {
 
 	private: System::Void FormAktorzy_FormClosing(System::Object^ sender, System::Windows::Forms::FormClosingEventArgs^ e) {
 		if (!ZmianyWSiatceObsluzone()) { e->Cancel = true; }
+	}
+
+	private: System::Void btnEksport_Click(System::Object^ sender, System::EventArgs^ e) {
+		if (grdAktorzy->Rows->Count == 0) {
+			MessageBox::Show(L"Lista jest pusta, nie ma czego zapisać.", L"Eksport CSV",
+				MessageBoxButtons::OK, MessageBoxIcon::Information);
+			return;
+		}
+		SaveFileDialog okno;
+		okno.Title = L"Zapisz widoczną listę aktorów";
+		okno.Filter = L"Plik CSV (*.csv)|*.csv|Wszystkie pliki (*.*)|*.*";
+		okno.DefaultExt = L"csv";
+		okno.FileName = String::Format(L"aktorzy_{0:yyyy-MM-dd_HHmm}.csv", DateTime::Now);
+		if (okno.ShowDialog(this) != System::Windows::Forms::DialogResult::OK) { return; }
+		try {
+			int zapisane = ZapiszCsv(grdAktorzy, okno.FileName);
+			lblStatus->Text = String::Format(L"Zapisano listę do pliku {0} (wierszy: {1})",
+				System::IO::Path::GetFileName(okno.FileName), zapisane);
+		}
+		catch (Exception^ ex) {
+			PokazBlad(ex);
+		}
 	}
 	};
 }
