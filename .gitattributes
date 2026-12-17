@@ -1,0 +1,16 @@
+###############################################################################
+# Normalizacja końców linii (w repozytorium LF, w Windows CRLF)
+###############################################################################
+* text=auto
+
+*.sln       text eol=crlf
+*.vcxproj   text eol=crlf
+*.filters   text eol=crlf
+*.h         text eol=crlf
+*.cpp       text eol=crlf
+*.resx      text eol=crlf
+*.config    text eol=crlf
+*.sql       text eol=crlf
+
+*.dll       binary
+*.png       binary
