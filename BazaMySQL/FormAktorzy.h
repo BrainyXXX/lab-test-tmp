@@ -168,6 +168,7 @@ namespace BazaMySQL {
 			this->btnUsun->TabIndex = 7;
 			this->btnUsun->Text = L"Usuń";
 			this->btnUsun->UseVisualStyleBackColor = true;
+			this->btnUsun->Click += gcnew System::EventHandler(this, &FormAktorzy::btnUsun_Click);
 			//
 			// btnZapisz
 			//
@@ -391,6 +392,28 @@ namespace BazaMySQL {
 				txtImie->Text->Trim()->ToUpper(), txtNazwisko->Text->Trim()->ToUpper());
 			Odswiez(id);
 			lblStatus->Text = String::Format(L"Zapisano zmiany (id = {0})", id);
+		}
+		catch (Exception^ ex) {
+			PokazBlad(ex);
+		}
+	}
+
+	private: System::Void btnUsun_Click(System::Object^ sender, System::EventArgs^ e) {
+		int id = WybraneId();
+		if (id < 0) {
+			MessageBox::Show(L"Najpierw wybierz aktora z listy.");
+			return;
+		}
+		String^ pytanie = String::Format(L"Czy na pewno usunąć: {0} {1}?",
+			txtImie->Text, txtNazwisko->Text);
+		if (MessageBox::Show(pytanie, L"Potwierdzenie", MessageBoxButtons::YesNo,
+			MessageBoxIcon::Question) != System::Windows::Forms::DialogResult::Yes) {
+			return;
+		}
+		try {
+			AktorRepozytorium::Usun(id);
+			Odswiez(-1);
+			lblStatus->Text = String::Format(L"Usunięto aktora (id = {0})", id);
 		}
 		catch (Exception^ ex) {
 			PokazBlad(ex);

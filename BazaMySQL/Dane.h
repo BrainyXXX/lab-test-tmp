@@ -70,5 +70,14 @@ namespace BazaMySQL {
 			polaczenie.Open();
 			return polecenie.ExecuteNonQuery();
 		}
+
+		// D: usunięcie aktora
+		static int Usun(int id) {
+			MySqlConnection polaczenie(Konfiguracja::ConnectionString());
+			MySqlCommand polecenie(L"DELETE FROM actor WHERE actor_id = @id", %polaczenie);
+			polecenie.Parameters->AddWithValue(L"@id", id);
+			polaczenie.Open();
+			return polecenie.ExecuteNonQuery();
+		}
 	};
 }
