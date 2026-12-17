@@ -1,0 +1,130 @@
+name: test-windows
+on:
+  push:
+    branches: [ci-test]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: windows-2022
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Przygotowanie
+        shell: pwsh
+        run: |
+          $w = "$env:RUNNER_TEMP\wynik"
+          New-Item -ItemType Directory -Force $w, "$env:RUNNER_TEMP\ci" | Out-Null
+          Copy-Item ci\* "$env:RUNNER_TEMP\ci" -Recurse
+          Add-Content $env:GITHUB_ENV "WYNIK=$w"
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find "MSBuild\**\Bin\MSBuild.exe" | Select-Object -First 1
+          Add-Content $env:GITHUB_ENV "MSBUILD=$msbuild"
+          $cli = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.CLI.Support -property installationPath
+          "VS: $(& $vswhere -latest -property catalog_productDisplayVersion); C++/CLI: $cli; MSBuild: $msbuild" | Tee-Object -Append "$w\srodowisko.txt"
+          $ekran = Get-CimInstance Win32_VideoController | Select-Object -First 1
+          "Ekran: $($ekran.CurrentHorizontalResolution)x$($ekran.CurrentVerticalResolution); interaktywnie: $([Environment]::UserInteractive)" | Tee-Object -Append "$w\srodowisko.txt"
+
+      - name: MySQL Connector/NET
+        shell: pwsh
+        run: |
+          $w = $env:WYNIK
+          $cel = 'C:\Program Files (x86)\MySQL\Connector NET 8.0\Assemblies\v4.8'
+          "Connector/NET z dev.mysql.com jest niedostepny dla serwerow GitHuba (Technical Difficulties) - MySql.Data z NuGet" | Tee-Object -Append "$w\srodowisko.txt"
+          $dll = Get-ChildItem 'C:\Program Files (x86)\MySQL','C:\Program Files\MySQL' -Recurse -Filter MySql.Data.dll -ErrorAction SilentlyContinue | Where-Object { $_.DirectoryName -match 'v4\.8|net48' } | Select-Object -First 1
+          if (-not $dll) {
+            "Brak MySql.Data dla .NET 4.8 z MSI - NuGet" | Tee-Object -Append "$w\srodowisko.txt"
+            nuget install MySql.Data -OutputDirectory pkgs -NonInteractive | Out-Null
+            $tmp = New-Item -ItemType Directory -Force nugetlib
+            foreach ($d in Get-ChildItem pkgs -Directory) {
+              foreach ($fw in 'net48','net472','net471','net47','net462','net461','netstandard2.0') {
+                $s = Join-Path $d.FullName "lib\$fw"
+                if (Test-Path $s) { Copy-Item "$s\*.dll" $tmp; break }
+              }
+            }
+            $zrodlo = $tmp.FullName
+          } else { $zrodlo = $dll.DirectoryName }
+          "MySql.Data z: $zrodlo ($((Get-Item "$zrodlo\MySql.Data.dll").VersionInfo.FileVersion))" | Tee-Object -Append "$w\srodowisko.txt"
+          if (-not (Test-Path "$cel\MySql.Data.dll")) { New-Item -ItemType Directory -Force $cel | Out-Null; Copy-Item "$zrodlo\*" $cel -Recurse -Force }
+          New-Item -ItemType Directory -Force "$w\lib" | Out-Null
+          Copy-Item "$zrodlo\*.dll" "$w\lib"
+
+      - name: MySQL 8.4
+        uses: shogo82148/actions-setup-mysql@v1
+        with:
+          mysql-version: '8.4'
+          root-password: root
+
+      - name: Baza sakila i lab_user (krok 1)
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $w = $env:WYNIK
+          try {
+            Invoke-WebRequest -UseBasicParsing https://downloads.mysql.com/docs/sakila-db.zip -OutFile sakila.zip -TimeoutSec 30
+            Expand-Archive sakila.zip -DestinationPath "$env:RUNNER_TEMP\sakila" -Force
+            $s = Get-ChildItem "$env:RUNNER_TEMP\sakila" -Recurse -Filter sakila-schema.sql | Select-Object -First 1
+            $schemat = $s.FullName; $dane = Join-Path $s.DirectoryName 'sakila-data.sql'
+            "sakila: downloads.mysql.com" | Tee-Object -Append "$w\baza.txt"
+          } catch {
+            "downloads.mysql.com niedostepne - kopia z github.com/datacharmer/test_db" | Tee-Object -Append "$w\baza.txt"
+            $schemat = "$env:RUNNER_TEMP\sakila-schema.sql"; $dane = "$env:RUNNER_TEMP\sakila-data.sql"
+            Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/datacharmer/test_db/master/sakila/sakila-mv-schema.sql -OutFile $schemat
+            Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/datacharmer/test_db/master/sakila/sakila-mv-data.sql -OutFile $dane
+          }
+          cmd /c "mysql -uroot -proot < `"$schemat`" 2>&1" | Out-File -Append "$w\baza.txt"
+          cmd /c "mysql -uroot -proot < `"$dane`" 2>&1" | Out-File -Append "$w\baza.txt"
+          $haslo = 'Lab_' + [guid]::NewGuid().ToString('N').Substring(0, 12) + '!'
+          Add-Content $env:GITHUB_ENV "LAB_HASLO=$haslo"
+          (Get-Content sql\01_przygotowanie_bazy.sql -Raw -Encoding utf8) -replace 'ZMIEN_TO_HASLO', $haslo | Set-Content "$env:RUNNER_TEMP\lab.sql" -Encoding utf8NoBOM
+          cmd /c "mysql -uroot -proot -t < `"$env:RUNNER_TEMP\lab.sql`" 2>&1" | Out-File -Append "$w\baza.txt"
+          cmd /c "mysql -uroot -proot -e `"SELECT VERSION(); SELECT COUNT(*) FROM sakila.actor;`" 2>&1" | Out-File -Append "$w\baza.txt"
+          Get-Content "$w\baza.txt"
+
+      - name: Kompilacja kazdego commita
+        shell: pwsh
+        run: |
+          $w = $env:WYNIK
+          $bledy = 0; $lp = 0
+          foreach ($c in (git rev-list --reverse HEAD~1)) {
+            $lp++
+            git checkout -q --force $c
+            git clean -xdfq
+            $tytul = git log -1 --format=%s $c
+            $out = & $env:MSBUILD BazaMySQL.sln /t:Rebuild /p:Configuration=Debug /p:Platform=x64 /m /nologo /v:m 2>&1
+            $kod = $LASTEXITCODE
+            $out | Out-File ("$w\build_{0:D2}.txt" -f $lp) -Encoding utf8
+            $ostrz = ($out | Select-String ': warning ' | Measure-Object).Count
+            ("{0:D2} {1} kod={2} ostrzezen={3} :: {4}" -f $lp, $c.Substring(0,7), $kod, $ostrz, $tytul) | Tee-Object -Append "$w\kompilacja.txt"
+            if ($kod -ne 0) { $bledy++; $out | Select-String ': error ' | ForEach-Object { "    $_" } | Tee-Object -Append "$w\kompilacja.txt" }
+          }
+          foreach ($k in 'Release|x64', 'Debug|x86') {
+            $cfg, $plat = $k.Split('|')
+            $out = & $env:MSBUILD BazaMySQL.sln /t:Rebuild "/p:Configuration=$cfg" "/p:Platform=$plat" /m /nologo /v:m 2>&1
+            "ostatni commit $k kod=$LASTEXITCODE" | Tee-Object -Append "$w\kompilacja.txt"
+            if ($LASTEXITCODE -ne 0) { $bledy++; $out | Select-String ': error ' | ForEach-Object { "    $_" } | Tee-Object -Append "$w\kompilacja.txt" }
+          }
+          Get-ChildItem x64\Debug -ErrorAction SilentlyContinue | ForEach-Object { $_.Name } | Out-File "$w\wyjscie.txt"
+          "bledy kompilacji: $bledy" | Tee-Object -Append "$w\kompilacja.txt"
+
+      - name: Testy UI (krok 8 + zadania dodatkowe)
+        shell: pwsh
+        timeout-minutes: 20
+        continue-on-error: true
+        run: |
+          $exe = (Resolve-Path x64\Debug\BazaMySQL.exe).Path
+          powershell -NoProfile -ExecutionPolicy Bypass -File "$env:RUNNER_TEMP\ci\testy-ui.ps1" -Exe $exe -Wynik $env:WYNIK -Haslo $env:LAB_HASLO *>&1 | Tee-Object "$env:WYNIK\ps-wyjscie.txt"
+          "kod testow: $LASTEXITCODE" | Add-Content "$env:WYNIK\testy.txt"
+
+      - name: Wyniki na galaz ci-test-wynik
+        if: always()
+        shell: pwsh
+        run: |
+          cd $env:WYNIK
+          git init -q -b ci-test-wynik
+          git add -A
+          git -c user.name=ci -c user.email=ci@example.com commit -q -m "wyniki $env:GITHUB_SHA"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-test-wynik
