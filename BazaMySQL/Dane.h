@@ -1,0 +1,47 @@
+﻿#pragma once
+
+using namespace System;
+using namespace System::Data;
+using namespace MySql::Data::MySqlClient;
+
+namespace BazaMySQL {
+
+	public ref class Konfiguracja abstract sealed {
+	public:
+		static String^ ConnectionString() {
+			String^ haslo = Environment::GetEnvironmentVariable(L"LAB_MYSQL_HASLO");
+			if (String::IsNullOrEmpty(haslo)) {
+				throw gcnew InvalidOperationException(
+					L"Brak zmiennej środowiskowej LAB_MYSQL_HASLO.");
+			}
+			MySqlConnectionStringBuilder build;
+			build.Server = L"localhost";
+			build.Port = 3306;
+			build.UserID = L"lab_user";
+			build.Password = haslo;
+			build.Database = L"sakila";
+			build.CharacterSet = L"utf8mb4";
+			return build.ConnectionString;
+		}
+	};
+
+	public ref class AktorRepozytorium abstract sealed {
+	public:
+		// R: pobranie aktorów, opcjonalnie z filtrem po imieniu lub nazwisku
+		static DataTable^ Pobierz(String^ fraza) {
+			MySqlConnection polaczenie(Konfiguracja::ConnectionString());
+			MySqlCommand polecenie(
+				L"SELECT actor_id AS Id, first_name AS Imie, last_name AS Nazwisko, "
+				L"last_update AS Zmieniono FROM actor "
+				L"WHERE first_name LIKE @fraza OR last_name LIKE @fraza "
+				L"ORDER BY last_name, first_name",
+				%polaczenie);
+			polecenie.Parameters->AddWithValue(L"@fraza", L"%" + fraza + L"%");
+
+			MySqlDataAdapter adapter(%polecenie);
+			DataTable^ tabela = gcnew DataTable();
+			adapter.Fill(tabela);
+			return tabela;
+		}
+	};
+}
