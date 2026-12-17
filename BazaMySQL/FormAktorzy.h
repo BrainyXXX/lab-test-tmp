@@ -52,6 +52,7 @@ namespace BazaMySQL {
 	private: System::Windows::Forms::Button^ btnWyczysc;
 	private: System::Windows::Forms::StatusStrip^ statusStrip1;
 	private: System::Windows::Forms::ToolStripStatusLabel^ lblStatus;
+	private: System::Windows::Forms::Timer^ tmrSzukaj;
 
 	private:
 		/// <summary>
@@ -66,6 +67,7 @@ namespace BazaMySQL {
 		/// </summary>
 		void InitializeComponent(void)
 		{
+			this->components = (gcnew System::ComponentModel::Container());
 			this->lblSzukaj = (gcnew System::Windows::Forms::Label());
 			this->txtSzukaj = (gcnew System::Windows::Forms::TextBox());
 			this->btnOdswiez = (gcnew System::Windows::Forms::Button());
@@ -81,6 +83,7 @@ namespace BazaMySQL {
 			this->lblImie = (gcnew System::Windows::Forms::Label());
 			this->statusStrip1 = (gcnew System::Windows::Forms::StatusStrip());
 			this->lblStatus = (gcnew System::Windows::Forms::ToolStripStatusLabel());
+			this->tmrSzukaj = (gcnew System::Windows::Forms::Timer(this->components));
 			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->grdAktorzy))->BeginInit();
 			this->grpDaneAktora->SuspendLayout();
 			this->statusStrip1->SuspendLayout();
@@ -242,6 +245,11 @@ namespace BazaMySQL {
 			this->lblStatus->Name = L"lblStatus";
 			this->lblStatus->Size = System::Drawing::Size(44, 17);
 			this->lblStatus->Text = L"Gotowe";
+			// 
+			// tmrSzukaj
+			// 
+			this->tmrSzukaj->Interval = 300;
+			this->tmrSzukaj->Tick += gcnew System::EventHandler(this, &FormAktorzy::tmrSzukaj_Tick);
 			//
 			// FormAktorzy
 			//
@@ -340,6 +348,13 @@ namespace BazaMySQL {
 	}
 
 	private: System::Void txtSzukaj_TextChanged(System::Object^ sender, System::EventArgs^ e) {
+		// zapytanie wysyłamy dopiero 300 ms po ostatnim naciśnięciu klawisza
+		tmrSzukaj->Stop();
+		tmrSzukaj->Start();
+	}
+
+	private: System::Void tmrSzukaj_Tick(System::Object^ sender, System::EventArgs^ e) {
+		tmrSzukaj->Stop();
 		Odswiez(-1);
 	}
 
